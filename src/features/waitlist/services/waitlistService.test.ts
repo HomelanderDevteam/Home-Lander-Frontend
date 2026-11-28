@@ -4,7 +4,7 @@ import { createWaitlistService, WaitlistApiNotConfiguredError } from './waitlist
 
 describe('waitlist service', () => {
   it('reports an explicit configuration error before a backend contract exists', async () => {
-    const service = createWaitlistService(apiClient);
+    const service = createWaitlistService(apiClient, null);
 
     expect(service.isConfigured).toBe(false);
     await expect(

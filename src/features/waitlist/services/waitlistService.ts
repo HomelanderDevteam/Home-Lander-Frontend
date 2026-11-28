@@ -1,4 +1,5 @@
 import type { ApiClient } from '../../../lib/api/client';
+import { waitlistCreate } from '../../../lib/api/generated/orval/endpoints';
 import type { WaitlistInput } from '../types/waitlist';
 
 export interface WaitlistService {
@@ -17,9 +18,18 @@ export class WaitlistApiNotConfiguredError extends Error {
   }
 }
 
+export const waitlistApiContract: WaitlistApiContract = {
+  join: async (_client, input) => {
+    await waitlistCreate({
+      email: input.email,
+      full_name: input.fullName,
+    });
+  },
+};
+
 export function createWaitlistService(
   client: ApiClient,
-  contract?: WaitlistApiContract,
+  contract: WaitlistApiContract | null = waitlistApiContract,
 ): WaitlistService {
   if (!contract) {
     return {

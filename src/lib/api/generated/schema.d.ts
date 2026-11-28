@@ -3,10 +3,312 @@
  * Do not make direct changes to the file.
  */
 
-export type paths = Record<string, never>;
+export interface paths {
+  '/api/v1/auth/google/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sign up or log in with Google
+     * @description Authenticates a Google account using its verified email. A phone number is optional.
+     */
+    post: operations['auth_google_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/kyc/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get my latest KYC submission
+     * @description Returns status NOT_SUBMITTED if the user has never submitted.
+     */
+    get: operations['auth_kyc_retrieve'];
+    put?: never;
+    /** Submit KYC documents */
+    post: operations['auth_kyc_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/login/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Log in with email and password
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_login_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Log out (blacklists the refresh token)
+     * @description Needs only the refresh token, so users can still log out after their access token expired.
+     */
+    post: operations['auth_logout_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get my profile */
+    get: operations['auth_me_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update my profile
+     * @description Only first name, last name and email can be changed.
+     */
+    patch: operations['auth_me_partial_update'];
+    trace?: never;
+  };
+  '/api/v1/auth/password/change/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change my password
+     * @description Signs the user out of every device and returns fresh tokens for this one.
+     */
+    post: operations['auth_password_change_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/register/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an account
+     * @description Creates the account and logs the user in.
+     */
+    post: operations['auth_register_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/token/refresh/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Get a new access token
+     * @description The old refresh token stops working; store the new one that comes back.
+     */
+    post: operations['auth_token_refresh_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/waitlist/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Join the waitlist
+     * @description Always returns 201 for a valid request, including when the email was already on the list, so the endpoint can't be used to check who has signed up.
+     */
+    post: operations['waitlist_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+}
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never;
+  schemas: {
+    /** @description Documentation only: the shape returned by register and login. */
+    AuthResponse: {
+      user: components['schemas']['User'];
+      access: string;
+      refresh: string;
+    };
+    /** @enum {unknown} */
+    BlankEnum: '';
+    ChangePasswordRequest: {
+      old_password: string;
+      new_password: string;
+      new_password_confirm: string;
+    };
+    /**
+     * @description * `NATIONAL_ID` - National ID
+     *     * `PASSPORT` - International passport
+     *     * `DRIVERS_LICENSE` - Driver's licence
+     *     * `VOTERS_CARD` - Voter's card
+     *     * `SELFIE` - Selfie
+     * @enum {string}
+     */
+    DocumentTypesEnum: 'NATIONAL_ID' | 'PASSPORT' | 'DRIVERS_LICENSE' | 'VOTERS_CARD' | 'SELFIE';
+    GoogleAuthRequest: {
+      id_token: string;
+      phone_number?: string | null;
+    };
+    /**
+     * @description * `BUYER` - Buyer
+     *     * `OWNER` - Property owner
+     *     * `AGENT` - Agent
+     * @enum {string}
+     */
+    InterestedAsEnum: 'BUYER' | 'OWNER' | 'AGENT';
+    KYCSubmission: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly submission_reference: string;
+      readonly status: components['schemas']['StatusEnum'];
+      /** Format: date-time */
+      readonly submitted_at: string;
+      /** Format: date-time */
+      readonly reviewed_at: string | null;
+      readonly rejection_reason: string;
+      readonly documents: string;
+    };
+    KYCSubmitRequest: {
+      document_types: components['schemas']['DocumentTypesEnum'][];
+      documents: string[];
+    };
+    LoginRequest: {
+      /**
+       * Format: email
+       * @description Registered email address
+       */
+      email: string;
+      password: string;
+    };
+    LogoutRequest: {
+      refresh: string;
+    };
+    PatchedProfileUpdateRequest: {
+      first_name?: string;
+      last_name?: string;
+      /** Format: email */
+      email?: string;
+    };
+    RegisterRequest: {
+      first_name: string;
+      last_name: string;
+      /** Format: email */
+      email: string;
+      phone_number?: string | null;
+      password: string;
+      password_confirm: string;
+    };
+    /**
+     * @description * `PENDING` - Pending
+     *     * `APPROVED` - Approved
+     *     * `REJECTED` - Rejected
+     * @enum {string}
+     */
+    StatusEnum: 'PENDING' | 'APPROVED' | 'REJECTED';
+    /** @description Documentation only. */
+    TokenPair: {
+      access: string;
+      refresh: string;
+    };
+    TokenRefresh: {
+      readonly access: string;
+      refresh: string;
+    };
+    TokenRefreshRequest: {
+      refresh: string;
+    };
+    User: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly first_name: string;
+      readonly last_name: string;
+      readonly full_name: string;
+      readonly phone_number: string | null;
+      /** Format: email */
+      readonly email: string;
+      readonly is_staff: boolean;
+      /** Format: date-time */
+      readonly date_joined: string;
+    };
+    WaitlistJoinRequest: {
+      /** Format: email */
+      email: string;
+      full_name?: string;
+      phone_number?: string;
+      interested_as?:
+        components['schemas']['InterestedAsEnum'] | components['schemas']['BlankEnum'];
+    };
+  };
   responses: never;
   parameters: never;
   requestBodies: never;
@@ -14,4 +316,264 @@ export interface components {
   pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+  auth_google_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoogleAuthRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['GoogleAuthRequest'];
+        'multipart/form-data': components['schemas']['GoogleAuthRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
+  auth_kyc_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KYCSubmission'];
+        };
+      };
+    };
+  };
+  auth_kyc_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['KYCSubmitRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KYCSubmission'];
+        };
+      };
+    };
+  };
+  auth_login_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['LoginRequest'];
+        'multipart/form-data': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
+  auth_logout_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LogoutRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['LogoutRequest'];
+        'multipart/form-data': components['schemas']['LogoutRequest'];
+      };
+    };
+    responses: {
+      /** @description Logged out */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_me_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_me_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedProfileUpdateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedProfileUpdateRequest'];
+        'multipart/form-data': components['schemas']['PatchedProfileUpdateRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_password_change_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangePasswordRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['ChangePasswordRequest'];
+        'multipart/form-data': components['schemas']['ChangePasswordRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenPair'];
+        };
+      };
+    };
+  };
+  auth_register_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['RegisterRequest'];
+        'multipart/form-data': components['schemas']['RegisterRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
+  auth_token_refresh_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TokenRefreshRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['TokenRefreshRequest'];
+        'multipart/form-data': components['schemas']['TokenRefreshRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenRefresh'];
+        };
+      };
+    };
+  };
+  waitlist_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WaitlistJoinRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['WaitlistJoinRequest'];
+        'multipart/form-data': components['schemas']['WaitlistJoinRequest'];
+      };
+    };
+    responses: {
+      /** @description On the waitlist */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+}

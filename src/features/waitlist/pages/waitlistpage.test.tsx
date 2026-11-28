@@ -27,7 +27,7 @@ describe('WaitlistPage', () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
-        <WaitlistPage service={createWaitlistService(apiClient)} />
+        <WaitlistPage service={createWaitlistService(apiClient, null)} />
       </MemoryRouter>,
     );
 
