@@ -42,6 +42,10 @@ export const router = createBrowserRouter([
         element: <PropertyDetailsPage />,
       },
       {
+        path: 'waitlist',
+        element: <WaitlistPage />,
+      },
+      {
         path: '*',
         element: <NotFoundPage />,
       },
@@ -89,12 +93,8 @@ export const router = createBrowserRouter([
       },
     ],
   },
-    {
-    path: 'waitlist',
-    element: <WaitlistPage />,
-  },
   {
-     path: 'dashboard',
+    path: 'dashboard',
     element: (
       <ProtectedRoute>
         <DashboardLayout />

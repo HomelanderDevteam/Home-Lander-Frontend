@@ -1,129 +1,108 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Button } from '../../../components/ui/Button';
+import { Container } from '../../../components/ui/Container';
+import { Input } from '../../../components/ui/Input';
+import { StatusFeedback } from '../../../components/feedback/StatusFeedback';
+import { apiClient } from '../../../lib/api/client';
+import { waitlistSchema } from '../schemas/waitlistSchemas';
+import {
+  createWaitlistService,
+  type WaitlistService,
+  WaitlistApiNotConfiguredError,
+} from '../services/waitlistService';
+import type { WaitlistInput } from '../types/waitlist';
 
-type WaitlistEntry = {
-  fullName: string;
-  email: string;
-  date: string;
-};
+const defaultWaitlistService = createWaitlistService(apiClient);
 
-const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+interface WaitlistPageProps {
+  service?: WaitlistService;
+}
 
-export function WaitlistPage() {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+export function WaitlistPage({ service = defaultWaitlistService }: WaitlistPageProps) {
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<WaitlistInput>({
+    resolver: zodResolver(waitlistSchema),
+    defaultValues: {
+      fullName: '',
+      email: '',
+    },
+  });
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const name = fullName.trim();
-    const mail = email.trim();
-
-    if (name.length < 2) {
-      setMessage({ text: "Please enter your full name.", error: true });
-      return;
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError(null);
+    setSubmitSuccess(null);
+    try {
+      await service.join(values);
+      setSubmitSuccess("You're on the list. We'll be in touch.");
+      reset();
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'We could not add you to the waitlist. Please try again.',
+      );
     }
-
-    if (!isValidEmail(mail)) {
-      setMessage({ text: "Please enter a valid email address.", error: true });
-      return;
-    }
-
-    const waitlist: WaitlistEntry[] = JSON.parse(localStorage.getItem("waitlist") || "[]");
-    if (waitlist.some((entry) => entry.email.toLowerCase() === mail.toLowerCase())) {
-      setMessage({ text: "This email is already on the waitlist.", error: true });
-      return;
-    }
-
-    setLoading(true);
-
-    // Replace this with a real request to the backend when it is ready:
-    // await fetch("YOUR_API_URL", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ fullName: name, email: mail }),
-    // });
-    waitlist.push({ fullName: name, email: mail, date: new Date().toISOString() });
-    localStorage.setItem("waitlist", JSON.stringify(waitlist));
-
-    setTimeout(() => {
-      setMessage({ text: "You're on the list. We'll be in touch!", error: false });
-      setFullName("");
-      setEmail("");
-      setLoading(false);
-    }, 600);
-  };
+  });
 
   return (
-    <div className="min-h-screen bg-white font-['Inter',sans-serif]">
-      {/* Logo */}
-      <img
-        src="/images/logo.png"
-        alt="Homelander logo"
-        className="absolute left-3 top-3 w-[90px] sm:left-5 sm:top-[50px] sm:w-[140px]"
-      />
-
-     <main className="mx-auto max-w-[440px] px-6 pb-10 pt-24 text-center sm:mt-[85px] sm:pt-20">        {/* Icons */}
-        <div className="mb-6 flex justify-center gap-[30px] sm:mb-[30px]">
-          <img
-            src="/images/icons.png"
-            alt="Home, scan and chat icons"
-            className="h-[54px] w-[200px] rounded-[19px]"
-          />
+    <section className='bg-background py-14 sm:py-20'>
+      <Container className='grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_0.9fr] lg:gap-16'>
+        <div className='max-w-xl'>
+          <p className='inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-brand-primary'>
+            <span aria-hidden='true' className='size-1.5 rounded-full bg-brand-primary' />
+            Early access
+          </p>
+          <h1 className='mt-6 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] text-text-primary sm:text-5xl'>
+            Your next real estate move{' '}
+            <span className='font-serif font-medium italic text-brand-primary'>starts here.</span>
+          </h1>
+          <p className='mt-6 max-w-xl text-base leading-7 text-text-muted'>
+            Get early access to houses, land and agents, plus investment opportunities, verified
+            news and market insights.
+          </p>
         </div>
 
-        {/* Heading */}
-       <h1 className="mb-6 whitespace-nowrap text-[22px] leading-[1.2] font-bold sm:text-[34px]">
-          Your Next <span className="text-[#1b3d36]">Real Estate</span>
-          <span className="block font-['Playfair_Display',serif] text-[22px] sm:text-[30px]">
-            Move Starts Here.
-          </span>
-        </h1>
-
-        {/* Paragraph */}
-        <p className="mb-10 text-sm leading-[1.6] text-[#444] sm:text-base">
-          Get early access to houses, land and agents, plus investment opportunities, verified
-          news and market insights.
-        </p>
-
-        {/* Form */}
         <form
-          onSubmit={handleSubmit}
-          className="mx-auto flex max-w-[340px] flex-col gap-4 rounded-3xl bg-[#F5F3ED] p-6"
+          className='grid max-w-md gap-4 justify-self-stretch rounded-card border border-border bg-white p-6 shadow-card sm:p-8 lg:justify-self-end lg:w-full'
+          noValidate
+          onSubmit={onSubmit}
         >
-          <input
-            type="text"
-            name="fullName"
-            placeholder="Full Name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full rounded-xl border border-[#e2e0da] bg-white p-4 text-base outline-none focus:border-[green]"
-          />
-          <input
-            type="email"
-            name="email"
-            placeholder="Email Address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-[#e2e0da] bg-white p-4 text-base outline-none focus:border-[green]"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full cursor-pointer rounded-xl bg-black p-4 text-base font-semibold text-white disabled:opacity-60"
-          >
-            {loading ? "Joining..." : "join the waitlist"}
-          </button>
+          {submitError ? <StatusFeedback kind='error'>{submitError}</StatusFeedback> : null}
+          {submitSuccess ? <StatusFeedback kind='success'>{submitSuccess}</StatusFeedback> : null}
+          {!service.isConfigured && !submitError ? (
+            <StatusFeedback kind='error'>
+              {new WaitlistApiNotConfiguredError().message}
+            </StatusFeedback>
+          ) : null}
 
-          {message && (
-            <p className={`text-[13px] ${message.error ? "text-[#c0392b]" : "text-[#1b3d36]"}`}>
-              {message.text}
-            </p>
-          )}
+          <Input
+            autoComplete='name'
+            error={errors.fullName?.message}
+            label='Full name'
+            placeholder='Your full name'
+            {...register('fullName')}
+          />
+          <Input
+            autoComplete='email'
+            error={errors.email?.message}
+            label='Email address'
+            placeholder='you@example.com'
+            type='email'
+            {...register('email')}
+          />
+          <Button className='mt-1 w-full' disabled={isSubmitting} type='submit'>
+            {isSubmitting ? 'Joining…' : 'Join the waitlist'}
+          </Button>
         </form>
-      </main>
-    </div>
+      </Container>
+    </section>
   );
 }

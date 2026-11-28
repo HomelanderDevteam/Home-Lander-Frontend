@@ -9,7 +9,7 @@ data, not real offers.
 
 - React and TypeScript, built with Vite
 - React Router DOM and TanStack Query
-- OpenAPI Fetch, React Hook Form, and Zod
+- OpenAPI Fetch, Orval, React Hook Form, and Zod
 - Tailwind CSS and Styled Components
 - Lucide React
 - ESLint and Prettier
@@ -33,26 +33,30 @@ their deployment environment or a local `.env.production` file. Do not commit en
 
 The shared OpenAPI Fetch client is in `src/lib/api/client.ts`, API environment configuration is in
 `src/config/api.ts`, and feature-specific service boundaries remain under each feature's `services/`
-folder. The repository currently has no backend OpenAPI contract. `openapi/openapi.yaml` is an
-explicitly empty placeholder; it does not define endpoints or response shapes, and the generated
-schema therefore has no operations until the backend contract is supplied.
+folder. `openapi/openapi.yaml` is the downloaded schema snapshot used for generation. The Django backend
+exposes its schema at `/api/schema/`. Start the backend, then run:
 
-Replace the placeholder with the backend's authoritative OpenAPI JSON/YAML file, then run:
-
-```sh
+```powershell
 npm run api:generate
 ```
 
-This writes generated path and schema types to `src/lib/api/generated/schema.d.ts`. Do not edit that
-generated file manually. Feature adapters should call operations through the shared generated client
-and map their responses to frontend-specific types only where the UI needs a separate model. The
-client supports an injected `getAuthHeaders` provider without imposing a token format or storage
-strategy; configure it only after the backend's authentication contract is agreed. Non-2xx
-responses are surfaced as `ApiHttpError`.
+The command downloads the current schema from `http://localhost:8000/api/schema/`, updates the
+snapshot, then generates OpenAPI path/schema types in `src/lib/api/generated/schema.d.ts` and
+operation functions/React Query hooks under `src/lib/api/generated/orval/`. If the schema is hosted
+elsewhere, set `OPENAPI_SCHEMA_URL` before running the command. Do not edit generated files
+manually. Orval uses the shared `src/lib/api/orvalFetch.ts` mutator so generated requests use
+`VITE_API_BASE_URL` and surface non-2xx responses as `ApiHttpError`. Set that variable to the backend
+origin, for example `http://localhost:8000` (not a path ending in `/api`). The current mutator does
+not add authentication tokens; configure token handling after the backend session contract is
+agreed. Generation requires a running backend; it fails rather than silently using an unavailable
+schema.
 
-The current API service contracts deliberately have no endpoint adapters, and demo screens continue
-to use their existing mock/local data sources. Before wiring a feature to the backend, its OpenAPI
-operations and authentication, error, pagination, status, and upload semantics must be confirmed.
+Operation names are derived from the OpenAPI operation IDs, so keep them unique and stable in the
+backend schema. Generated operations provide typed request functions and React Query hooks, but they
+do not create backend endpoints or connect themselves to pages. Feature screens still need to select
+and use the relevant generated operation. Existing demo screens continue to use their mock/local
+data sources until their endpoints and response, authentication, pagination, status, and upload
+semantics are confirmed.
 
 ## Development commands
 
@@ -104,6 +108,8 @@ src/
 ### Routes and layouts
 
 - `/`, `/properties`, and `/properties/:id` use the public website layout.
+- `/waitlist` uses the public layout and waitlist service boundary. It reports an explicit
+  configuration error until a backend waitlist contract is agreed and supplied.
 - `/login`, `/register`, `/forgot-password`, `/reset-password`, and `/verify-email` use the auth
   layout. Forms validate input but report that the service is not configured until an API adapter
   is supplied.
