@@ -3,27 +3,8 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { ProtectedRoute } from '../../features/auth/components/ProtectedRoute';
-import { DashboardHomePage } from '../../features/dashboard/pages/DashboardHomePage';
-import { DashboardProfilePage } from '../../features/dashboard/pages/DashboardProfilePage';
-import { DashboardPropertiesPage } from '../../features/dashboard/pages/DashboardPropertiesPage';
-import { DashboardPropertyDetailsPage } from '../../features/dashboard/pages/DashboardPropertyDetailsPage';
-import { MessagingPage } from '../../features/messaging/pages/MessagingPage';
-import { KycDashboardPage } from '../../features/kyc/pages/KycDashboardPage';
-import { KycSubmissionPage } from '../../features/kyc/pages/KycSubmissionPage';
 import { RoleBasedRoute } from '../../features/auth/components/ProtectedRoute';
 import { AgentDashboardLayout } from '../../features/agents/components/AgentDashboardLayout';
-import { AgentApplicationPage } from '../../features/agents/pages/AgentApplicationPage';
-import { AgentDashboardPage } from '../../features/agents/pages/AgentDashboardPage';
-import { AgentTasksPage, AgentCommissionsPage } from '../../features/agents/pages/AgentTasksPage';
-import { AgentPropertyTaskPage } from '../../features/agents/pages/AgentPropertyTaskPage';
-import { InspectionReportPage } from '../../features/agents/pages/InspectionReportPage';
-import { VerificationDetailsPage } from '../../features/verification/pages/VerificationDetailsPage';
-import { PropertySubmissionPage } from '../../features/dashboard/pages/PropertySubmissionPage';
-import { PropertiesPage } from '../../features/properties/pages/PropertiesPage';
-import { PropertyDetailsPage } from '../../features/properties/pages/PropertyDetailsPage';
-import { HomePage } from '../../routes/HomePage';
-import { NotFoundPage } from '../../routes/NotFoundPage';
-import { WaitlistPage } from '../../features/waitlist/pages/waitlistpage';
 
 export const router = createBrowserRouter([
   {
@@ -31,19 +12,39 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomePage />,
+        lazy: async () => {
+          const { HomePage } = await import('../../routes/HomePage');
+          return { Component: HomePage };
+        },
       },
       {
         path: 'properties',
-        element: <PropertiesPage />,
+        lazy: async () => {
+          const { PropertiesPage } = await import('../../features/properties/pages/PropertiesPage');
+          return { Component: PropertiesPage };
+        },
       },
       {
         path: 'properties/:id',
-        element: <PropertyDetailsPage />,
+        lazy: async () => {
+          const { PropertyDetailsPage } =
+            await import('../../features/properties/pages/PropertyDetailsPage');
+          return { Component: PropertyDetailsPage };
+        },
+      },
+      {
+        path: 'waitlist',
+        lazy: async () => {
+          const { WaitlistPage } = await import('../../features/waitlist/pages/waitlistpage');
+          return { Component: WaitlistPage };
+        },
       },
       {
         path: '*',
-        element: <NotFoundPage />,
+        lazy: async () => {
+          const { NotFoundPage } = await import('../../routes/NotFoundPage');
+          return { Component: NotFoundPage };
+        },
       },
     ],
   },
@@ -89,12 +90,8 @@ export const router = createBrowserRouter([
       },
     ],
   },
-    {
-    path: 'waitlist',
-    element: <WaitlistPage />,
-  },
   {
-     path: 'dashboard',
+    path: 'dashboard',
     element: (
       <ProtectedRoute>
         <DashboardLayout />
@@ -103,43 +100,80 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <DashboardHomePage />,
+        lazy: async () => {
+          const { DashboardHomePage } =
+            await import('../../features/dashboard/pages/DashboardHomePage');
+          return { Component: DashboardHomePage };
+        },
       },
       {
         path: 'properties',
-        element: <DashboardPropertiesPage />,
+        lazy: async () => {
+          const { DashboardPropertiesPage } =
+            await import('../../features/dashboard/pages/DashboardPropertiesPage');
+          return { Component: DashboardPropertiesPage };
+        },
       },
       {
         path: 'properties/new',
-        element: <PropertySubmissionPage />,
+        lazy: async () => {
+          const { PropertySubmissionPage } =
+            await import('../../features/dashboard/pages/PropertySubmissionPage');
+          return { Component: PropertySubmissionPage };
+        },
       },
       {
         path: 'properties/:propertyId/edit',
-        element: <PropertySubmissionPage />,
+        lazy: async () => {
+          const { PropertySubmissionPage } =
+            await import('../../features/dashboard/pages/PropertySubmissionPage');
+          return { Component: PropertySubmissionPage };
+        },
       },
       {
         path: 'properties/:propertyId',
-        element: <DashboardPropertyDetailsPage />,
+        lazy: async () => {
+          const { DashboardPropertyDetailsPage } =
+            await import('../../features/dashboard/pages/DashboardPropertyDetailsPage');
+          return { Component: DashboardPropertyDetailsPage };
+        },
       },
       {
         path: 'messages',
-        element: <MessagingPage />,
+        lazy: async () => {
+          const { MessagingPage } = await import('../../features/messaging/pages/MessagingPage');
+          return { Component: MessagingPage };
+        },
       },
       {
         path: 'kyc',
-        element: <KycDashboardPage />,
+        lazy: async () => {
+          const { KycDashboardPage } = await import('../../features/kyc/pages/KycDashboardPage');
+          return { Component: KycDashboardPage };
+        },
       },
       {
         path: 'kyc/submit',
-        element: <KycSubmissionPage />,
+        lazy: async () => {
+          const { KycSubmissionPage } = await import('../../features/kyc/pages/KycSubmissionPage');
+          return { Component: KycSubmissionPage };
+        },
       },
       {
         path: 'agent-application',
-        element: <AgentApplicationPage />,
+        lazy: async () => {
+          const { AgentApplicationPage } =
+            await import('../../features/agents/pages/AgentApplicationPage');
+          return { Component: AgentApplicationPage };
+        },
       },
       {
         path: 'profile',
-        element: <DashboardProfilePage />,
+        lazy: async () => {
+          const { DashboardProfilePage } =
+            await import('../../features/dashboard/pages/DashboardProfilePage');
+          return { Component: DashboardProfilePage };
+        },
       },
     ],
   },
@@ -151,14 +185,67 @@ export const router = createBrowserRouter([
       </RoleBasedRoute>
     ),
     children: [
-      { index: true, element: <AgentDashboardPage /> },
-      { path: 'properties', element: <AgentTasksPage view='all' /> },
-      { path: 'tasks', element: <AgentTasksPage view='open' /> },
-      { path: 'completed', element: <AgentTasksPage view='completed' /> },
-      { path: 'commissions', element: <AgentCommissionsPage /> },
-      { path: 'properties/:taskId', element: <AgentPropertyTaskPage /> },
-      { path: 'tasks/:taskId/inspection', element: <InspectionReportPage /> },
-      { path: 'verification/:taskId', element: <VerificationDetailsPage /> },
+      {
+        index: true,
+        lazy: async () => {
+          const { AgentDashboardPage } =
+            await import('../../features/agents/pages/AgentDashboardPage');
+          return { Component: AgentDashboardPage };
+        },
+      },
+      {
+        path: 'properties',
+        lazy: async () => {
+          const { AgentTasksPage } = await import('../../features/agents/pages/AgentTasksPage');
+          return { Component: () => <AgentTasksPage view='all' /> };
+        },
+      },
+      {
+        path: 'tasks',
+        lazy: async () => {
+          const { AgentTasksPage } = await import('../../features/agents/pages/AgentTasksPage');
+          return { Component: () => <AgentTasksPage view='open' /> };
+        },
+      },
+      {
+        path: 'completed',
+        lazy: async () => {
+          const { AgentTasksPage } = await import('../../features/agents/pages/AgentTasksPage');
+          return { Component: () => <AgentTasksPage view='completed' /> };
+        },
+      },
+      {
+        path: 'commissions',
+        lazy: async () => {
+          const { AgentCommissionsPage } =
+            await import('../../features/agents/pages/AgentTasksPage');
+          return { Component: AgentCommissionsPage };
+        },
+      },
+      {
+        path: 'properties/:taskId',
+        lazy: async () => {
+          const { AgentPropertyTaskPage } =
+            await import('../../features/agents/pages/AgentPropertyTaskPage');
+          return { Component: AgentPropertyTaskPage };
+        },
+      },
+      {
+        path: 'tasks/:taskId/inspection',
+        lazy: async () => {
+          const { InspectionReportPage } =
+            await import('../../features/agents/pages/InspectionReportPage');
+          return { Component: InspectionReportPage };
+        },
+      },
+      {
+        path: 'verification/:taskId',
+        lazy: async () => {
+          const { VerificationDetailsPage } =
+            await import('../../features/verification/pages/VerificationDetailsPage');
+          return { Component: VerificationDetailsPage };
+        },
+      },
     ],
   },
 ]);
