@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { useAuth } from '../context/useAuth';
 import { AuthFeedback } from '../components/AuthFeedback';
 import { AuthLink } from '../components/AuthLink';
@@ -13,6 +13,7 @@ import type { PasswordResetInput } from '../types/auth';
 
 export function ResetPasswordPage() {
   const { service } = useAuth();
+  const [searchParams] = useSearchParams();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const {
@@ -22,11 +23,13 @@ export function ResetPasswordPage() {
   } = useForm<PasswordResetInput>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      resetCode: '',
+      uid: searchParams.get('uid') ?? '',
+      token: searchParams.get('token') ?? '',
       password: '',
       confirmPassword: '',
     },
   });
+  const tokenError = errors.uid?.message ?? errors.token?.message;
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
@@ -45,7 +48,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthPageCard
-      description='Enter the reset code from your email and choose a new password.'
+      description='Choose a new password using the secure link sent to your email.'
       title='Reset your password'
       footer={
         <p className='text-sm text-text-muted'>
@@ -56,12 +59,9 @@ export function ResetPasswordPage() {
       <form className='grid gap-4' noValidate onSubmit={onSubmit}>
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
         {submitSuccess ? <AuthFeedback kind='success'>{submitSuccess}</AuthFeedback> : null}
-        <Input
-          autoComplete='one-time-code'
-          error={errors.resetCode?.message}
-          label='Reset code'
-          {...register('resetCode')}
-        />
+        <input type='hidden' {...register('uid')} />
+        <input type='hidden' {...register('token')} />
+        {tokenError ? <AuthFeedback kind='error'>{tokenError}</AuthFeedback> : null}
         <PasswordField
           error={errors.password?.message}
           hint='Use at least 8 characters.'

@@ -1,9 +1,8 @@
 # HomeLander frontend
 
-HomeLander is a property marketplace focused initially on Abuja, Nigeria. This frontend currently
-provides a responsive public landing and sample property-browsing experience, with route and layout
-scaffolds for future account and dashboard features. All property listings are illustrative mock
-data, not real offers.
+HomeLander is a property marketplace focused initially on Abuja, Nigeria. This frontend provides a
+responsive public landing and sample property-browsing experience, with Django-backed authentication
+and role-specific dashboards. All property listings are illustrative mock data, not real offers.
 
 ## Technology
 
@@ -45,16 +44,17 @@ snapshot, then generates OpenAPI path/schema types in `src/lib/api/generated/sch
 operation functions/React Query hooks under `src/lib/api/generated/orval/`. If the schema is hosted
 elsewhere, set `OPENAPI_SCHEMA_URL` before running the command. Do not edit generated files
 manually. Orval uses the shared `src/lib/api/orvalFetch.ts` mutator so generated requests use
-`VITE_API_BASE_URL` and surface non-2xx responses as `ApiHttpError`. Set that variable to the backend
-origin, for example `http://localhost:8000` (not a path ending in `/api`). The current mutator does
-not add authentication tokens; configure token handling after the backend session contract is
-agreed. Generation requires a running backend; it fails rather than silently using an unavailable
-schema.
+`VITE_API_BASE_URL`, include browser cookies, attach CSRF headers to unsafe requests, and surface
+non-2xx responses as `ApiHttpError`. Set that variable to the backend origin, for example
+`http://localhost:8000` (not a path ending in `/api`). Authentication tokens remain in HttpOnly
+cookies and are not read or persisted by JavaScript. Generation requires a running backend; it fails
+rather than silently using an unavailable schema.
 
 Operation names are derived from the OpenAPI operation IDs, so keep them unique and stable in the
 backend schema. Generated operations provide typed request functions and React Query hooks, but they
-do not create backend endpoints or connect themselves to pages. Feature screens still need to select
-and use the relevant generated operation. Existing demo screens continue to use their mock/local
+do not create backend endpoints or connect themselves to pages. The authentication service and
+admin dashboards use the generated auth/admin operations; other feature screens still need to select
+and use their relevant generated operation. Existing demo screens continue to use their mock/local
 data sources until their endpoints and response, authentication, pagination, status, and upload
 semantics are confirmed.
 
@@ -110,9 +110,9 @@ src/
 - `/`, `/properties`, and `/properties/:id` use the public website layout.
 - `/waitlist` uses the public layout and waitlist service boundary. It reports an explicit
   configuration error until a backend waitlist contract is agreed and supplied.
-- `/login`, `/register`, `/forgot-password`, `/reset-password`, and `/verify-email` use the auth
-  layout. Forms validate input but report that the service is not configured until an API adapter
-  is supplied.
+- `/signup`, `/login`, `/forgot-password`, `/reset-password`, and `/verify-email` use the auth
+  layout. All account roles use `/login`; `/admin/login` and `/super-admin/login` redirect there.
+  `/register` redirects to `/signup`.
 - `/dashboard`, `/dashboard/properties`, and `/dashboard/profile` use the dashboard layout behind
   `ProtectedRoute`. They remain unavailable until the auth service confirms a session.
 - `/dashboard/properties/new`, `/dashboard/properties/:propertyId`, and
@@ -120,34 +120,29 @@ src/
   workflow. `/dashboard/messages` provides the protected property conversation workspace.
 - `/dashboard/kyc` and `/dashboard/kyc/submit` provide the protected KYC status and submission
   workflow.
+- `/admin/dashboard` is limited to ADMIN and SUPER_ADMIN roles; `/super-admin/dashboard` is limited
+  to SUPER_ADMIN. The latter can review registered users, promote users to ADMIN or SUPER_ADMIN,
+  create/deactivate admins, and view security audit events.
 - Unknown paths render the not-found page.
 
 Routes are declared in `src/app/router/router.tsx`. New feature-specific components, pages, hooks,
 types, schemas, and service code should live under that feature's folder. Keep genuinely shared
 elements in `src/components`, `src/hooks`, `src/lib`, or `src/utils`.
 
-### Authentication integration boundary
+### Authentication integration
 
-The auth UI, validation, provider, protected/role-based guards, and logout state transition are
-prepared, but no authentication request or session persistence is implemented. The default service
-throws an explicit configuration error instead of returning success-shaped mock data.
+The auth service connects signup, role-specific login, email verification, password reset, logout,
+and session refresh to the Django API at `VITE_API_BASE_URL`. Browser sessions use HttpOnly access
+and refresh cookies; JavaScript does not read or persist tokens. Mutating API requests obtain a
+CSRF token and send it as `X-CSRFToken`. Configure the frontend origin in the backend's
+`CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`.
 
-To integrate a backend, implement the `AuthApiContract` in
-`src/features/auth/services/authService.ts` using the shared generated OpenAPI client, normalize its response
-to the frontend `AuthUser`, and inject the configured service through `AppProviders`. Keep
-backend role identifiers in a `createAuthRoleMapper` mapping; the app does not assume backend role
-names.
-
-Before wiring the adapter, agree with the backend team on:
-
-- Endpoint paths, HTTP methods, request fields, response shapes, and validation/error formats for
-  login, registration, logout/session lookup, password reset, and email verification.
-- Credential/session handling (for example, secure cookie or token strategy), persistence,
-  expiry, refresh, and CSRF requirements.
-- Backend role identifiers and their mapping to buyer, property owner, agent applicant, approved
-  agent, and admin.
-- Password and phone-number rules, verification-code/reset-token format and expiry, and the final
-  Terms and Conditions URL/content.
+Public signup creates USER accounts only and requires email verification before login. Admin and
+Super Admin accounts are provisioned through the Super Admin dashboard or the controlled backend
+bootstrap command. Backend role values are mapped in `src/features/auth/services/authService.ts`;
+frontend route guards are additional UX protection, while authorization is enforced by Django.
+Email verification/reset links require backend SMTP settings in production. For local development,
+the backend console email backend prints the links in the backend terminal.
 
 ### Adding a feature
 
@@ -170,10 +165,9 @@ complementary rather than restating the same styles.
 
 ## Current scope
 
-Property content and verification labels are explicitly mock examples. Authentication forms
-validate locally, but auth APIs and session management are intentionally not configured; protected
-routes remain inaccessible by default. Do not connect uploads, payments, messaging, or other
-backend endpoints until their API contracts are agreed.
+Property content and verification labels are explicitly mock examples. Authentication is connected
+to the Django endpoints; property submissions, uploads, payments, messaging, and verification
+workflows remain local mocks or unconnected until their API contracts are implemented.
 
 ### Property marketplace
 

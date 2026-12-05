@@ -8,5 +8,5 @@
 
 export interface LogoutRequest {
   /** @minLength 1 */
-  refresh: string;
+  refresh?: string;
 }
