@@ -1,12 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-type WaitlistEntry = {
-  fullName: string;
-  email: string;
-  date: string;
-};
-
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 export function WaitlistPage() {
@@ -15,7 +9,7 @@ export function WaitlistPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const name = fullName.trim();
@@ -31,30 +25,33 @@ export function WaitlistPage() {
       return;
     }
 
-    const waitlist: WaitlistEntry[] = JSON.parse(localStorage.getItem("waitlist") || "[]");
-    if (waitlist.some((entry) => entry.email.toLowerCase() === mail.toLowerCase())) {
-      setMessage({ text: "This email is already on the waitlist.", error: true });
-      return;
-    }
+  setLoading(true);
 
-    setLoading(true);
+  try {
+    const res = await fetch(
+      "https://web-production-3dc51.up.railway.app/api/v1/waitlist/",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: name,
+          email: mail,
+          interested_as: "BUYER",
+        }),
+      }
+    );
 
-    // Replace this with a real request to the backend when it is ready:
-    // await fetch("YOUR_API_URL", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ fullName: name, email: mail }),
-    // });
-    waitlist.push({ fullName: name, email: mail, date: new Date().toISOString() });
-    localStorage.setItem("waitlist", JSON.stringify(waitlist));
+    if (!res.ok) throw new Error("Request failed");
 
-    setTimeout(() => {
-      setMessage({ text: "You're on the list. We'll be in touch!", error: false });
-      setFullName("");
-      setEmail("");
-      setLoading(false);
-    }, 600);
-  };
+    setMessage({ text: "You're on the list. We'll be in touch.", error: false });
+    setFullName("");
+    setEmail("");
+  } catch {
+    setMessage({ text: "Something went wrong. Please try again.", error: true });
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-white font-['Inter',sans-serif]">
