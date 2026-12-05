@@ -4,6 +4,121 @@
  */
 
 export interface paths {
+  '/api/v1/auth/admin/login/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Log in with email and password
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_admin_login_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/admins/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List admin accounts */
+    get: operations['auth_admins_list'];
+    put?: never;
+    /** Create an admin account */
+    post: operations['auth_admins_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/admins/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deactivate an admin account */
+    delete: operations['auth_admins_destroy'];
+    options?: never;
+    head?: never;
+    /** Update an admin account */
+    patch: operations['auth_admins_partial_update'];
+    trace?: never;
+  };
+  '/api/v1/auth/audit/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List security audit events */
+    get: operations['auth_audit_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/csrf/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a CSRF token */
+    get: operations['auth_csrf_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/email/verify/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_email_verify_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/google/': {
     parameters: {
       query?: never;
@@ -129,6 +244,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/password/reset/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset a password
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_password_reset_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/password/reset/request/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Request a password reset email
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_password_reset_request_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/register/': {
     parameters: {
       query?: never;
@@ -139,10 +300,51 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Create an account
-     * @description Creates the account and logs the user in.
+     * Create a user account
+     * @description Creates a user account and sends an email verification link.
      */
     post: operations['auth_register_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/super-admin/login/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Log in with email and password
+     * @description Endpoints that do not need a login.
+     *
+     *     authentication_classes is empty on purpose: if the app sends an old or expired token
+     *     to login/register, the request must still work instead of failing with a token error.
+     */
+    post: operations['auth_super_admin_login_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/super-admins/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Super Admin accounts */
+    get: operations['auth_super_admins_list'];
+    put?: never;
+    /** Create a Super Admin account */
+    post: operations['auth_super_admins_create'];
     delete?: never;
     options?: never;
     head?: never;
@@ -159,14 +361,65 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Get a new access token
-     * @description The old refresh token stops working; store the new one that comes back.
+     * Refresh the current session
+     * @description Browser clients refresh through the HttpOnly cookie; native clients use the refresh token body.
      */
     post: operations['auth_token_refresh_create'];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/users/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List user accounts */
+    get: operations['auth_users_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/users/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Activate or deactivate a user account */
+    patch: operations['auth_users_partial_update'];
+    trace?: never;
+  };
+  '/api/v1/auth/users/{id}/role/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Promote a user to Admin or Super Admin */
+    patch: operations['auth_users_role_partial_update'];
     trace?: never;
   };
   '/api/v1/waitlist/': {
@@ -193,11 +446,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AdminCreateRequest: {
+      first_name: string;
+      last_name: string;
+      /** Format: email */
+      email: string;
+      phone_number?: string;
+      password: string;
+    };
     /** @description Documentation only: the shape returned by register and login. */
     AuthResponse: {
       user: components['schemas']['User'];
-      access: string;
-      refresh: string;
+      access?: string;
+      refresh?: string;
     };
     /** @enum {unknown} */
     BlankEnum: '';
@@ -205,6 +466,12 @@ export interface components {
       old_password: string;
       new_password: string;
       new_password_confirm: string;
+    };
+    CsrfTokenResponse: {
+      csrfToken: string;
+    };
+    DetailResponse: {
+      detail: string;
     };
     /**
      * @description * `NATIONAL_ID` - National ID
@@ -215,6 +482,10 @@ export interface components {
      * @enum {string}
      */
     DocumentTypesEnum: 'NATIONAL_ID' | 'PASSPORT' | 'DRIVERS_LICENSE' | 'VOTERS_CARD' | 'SELFIE';
+    EmailTokenRequest: {
+      uid: string;
+      token: string;
+    };
     GoogleAuthRequest: {
       id_token: string;
       phone_number?: string | null;
@@ -243,21 +514,40 @@ export interface components {
       documents: string[];
     };
     LoginRequest: {
-      /**
-       * Format: email
-       * @description Registered email address
-       */
-      email: string;
+      identifier: string;
       password: string;
     };
     LogoutRequest: {
-      refresh: string;
+      refresh?: string;
+    };
+    PasswordResetRequest: {
+      uid: string;
+      token: string;
+      password: string;
+      password_confirm: string;
+    };
+    PasswordResetRequestRequest: {
+      /** Format: email */
+      email: string;
+    };
+    PatchedAdminUpdateRequest: {
+      is_active?: boolean;
+      role?: components['schemas']['RoleEnum'];
     };
     PatchedProfileUpdateRequest: {
       first_name?: string;
       last_name?: string;
       /** Format: email */
       email?: string;
+    };
+    PatchedUserActivationRequest: {
+      is_active?: boolean;
+    };
+    PatchedUserRoleUpdateRequest: {
+      role?: components['schemas']['RoleEnum'];
+    };
+    RefreshRequestRequest: {
+      refresh?: string;
     };
     RegisterRequest: {
       first_name: string;
@@ -268,6 +558,31 @@ export interface components {
       password: string;
       password_confirm: string;
     };
+    RegistrationResponse: {
+      detail: string;
+      user: components['schemas']['User'];
+    };
+    /**
+     * @description * `USER` - User
+     *     * `ADMIN` - Admin
+     *     * `SUPER_ADMIN` - Super Admin
+     * @enum {string}
+     */
+    RoleEnum: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+    SecurityAuditEvent: {
+      readonly id: number;
+      readonly actor_user_id: string | null;
+      readonly action: string;
+      readonly target_user_id: string;
+      readonly details: unknown;
+      /** Format: date-time */
+      readonly created_at: string;
+    };
+    SessionResponse: {
+      detail?: string;
+      access?: string;
+      refresh?: string;
+    };
     /**
      * @description * `PENDING` - Pending
      *     * `APPROVED` - Approved
@@ -275,28 +590,20 @@ export interface components {
      * @enum {string}
      */
     StatusEnum: 'PENDING' | 'APPROVED' | 'REJECTED';
-    /** @description Documentation only. */
-    TokenPair: {
-      access: string;
-      refresh: string;
-    };
-    TokenRefresh: {
-      readonly access: string;
-      refresh: string;
-    };
-    TokenRefreshRequest: {
-      refresh: string;
-    };
     User: {
       /** Format: uuid */
       readonly id: string;
+      readonly user_id: string;
+      readonly role: components['schemas']['RoleEnum'];
       readonly first_name: string;
       readonly last_name: string;
       readonly full_name: string;
       readonly phone_number: string | null;
       /** Format: email */
       readonly email: string;
+      readonly email_verified: boolean;
       readonly is_staff: boolean;
+      readonly is_active: boolean;
       /** Format: date-time */
       readonly date_joined: string;
     };
@@ -317,6 +624,185 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  auth_admin_login_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['LoginRequest'];
+        'multipart/form-data': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
+  auth_admins_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'][];
+        };
+      };
+    };
+  };
+  auth_admins_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminCreateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['AdminCreateRequest'];
+        'multipart/form-data': components['schemas']['AdminCreateRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_admins_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Admin account deactivated */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_admins_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedAdminUpdateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedAdminUpdateRequest'];
+        'multipart/form-data': components['schemas']['PatchedAdminUpdateRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_audit_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SecurityAuditEvent'][];
+        };
+      };
+    };
+  };
+  auth_csrf_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CsrfTokenResponse'];
+        };
+      };
+    };
+  };
+  auth_email_verify_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EmailTokenRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['EmailTokenRequest'];
+        'multipart/form-data': components['schemas']['EmailTokenRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
   auth_google_create: {
     parameters: {
       query?: never;
@@ -416,7 +902,7 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody: {
+    requestBody?: {
       content: {
         'application/json': components['schemas']['LogoutRequest'];
         'application/x-www-form-urlencoded': components['schemas']['LogoutRequest'];
@@ -424,12 +910,13 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Logged out */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['DetailResponse'];
+        };
       };
     };
   };
@@ -497,7 +984,57 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['TokenPair'];
+          'application/json': components['schemas']['SessionResponse'];
+        };
+      };
+    };
+  };
+  auth_password_reset_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordResetRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PasswordResetRequest'];
+        'multipart/form-data': components['schemas']['PasswordResetRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DetailResponse'];
+        };
+      };
+    };
+  };
+  auth_password_reset_request_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordResetRequestRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PasswordResetRequestRequest'];
+        'multipart/form-data': components['schemas']['PasswordResetRequestRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DetailResponse'];
         };
       };
     };
@@ -522,7 +1059,76 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          'application/json': components['schemas']['RegistrationResponse'];
+        };
+      };
+    };
+  };
+  auth_super_admin_login_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['LoginRequest'];
+        'multipart/form-data': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
           'application/json': components['schemas']['AuthResponse'];
+        };
+      };
+    };
+  };
+  auth_super_admins_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'][];
+        };
+      };
+    };
+  };
+  auth_super_admins_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminCreateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['AdminCreateRequest'];
+        'multipart/form-data': components['schemas']['AdminCreateRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
         };
       };
     };
@@ -534,11 +1140,11 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody: {
+    requestBody?: {
       content: {
-        'application/json': components['schemas']['TokenRefreshRequest'];
-        'application/x-www-form-urlencoded': components['schemas']['TokenRefreshRequest'];
-        'multipart/form-data': components['schemas']['TokenRefreshRequest'];
+        'application/json': components['schemas']['RefreshRequestRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['RefreshRequestRequest'];
+        'multipart/form-data': components['schemas']['RefreshRequestRequest'];
       };
     };
     responses: {
@@ -547,7 +1153,80 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['TokenRefresh'];
+          'application/json': components['schemas']['SessionResponse'];
+        };
+      };
+    };
+  };
+  auth_users_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'][];
+        };
+      };
+    };
+  };
+  auth_users_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedUserActivationRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedUserActivationRequest'];
+        'multipart/form-data': components['schemas']['PatchedUserActivationRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_users_role_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedUserRoleUpdateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedUserRoleUpdateRequest'];
+        'multipart/form-data': components['schemas']['PatchedUserRoleUpdateRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
         };
       };
     };

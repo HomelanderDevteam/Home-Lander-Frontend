@@ -12,6 +12,6 @@ import type { User } from './user';
  */
 export interface AuthResponse {
   user: User;
-  access: string;
-  refresh: string;
+  access?: string;
+  refresh?: string;
 }

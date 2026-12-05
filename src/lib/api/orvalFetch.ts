@@ -1,5 +1,6 @@
 import { apiConfig } from '../../config/api';
-import { ApiConfigurationError, ApiHttpError } from './client';
+import { ApiConfigurationError, ApiHttpError, getApiErrorDetail } from './client';
+import { apiFetch } from './request';
 
 export async function customFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const baseUrl = apiConfig.baseUrl;
@@ -14,9 +15,10 @@ export async function customFetch<T>(url: string, options?: RequestInit): Promis
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(requestUrl, { ...options, headers });
+  const response = await apiFetch(requestUrl, { ...options, headers });
   if (!response.ok) {
-    throw new ApiHttpError(response.status, response.statusText, requestUrl);
+    const detail = await getApiErrorDetail(response.clone());
+    throw new ApiHttpError(response.status, response.statusText, requestUrl, detail);
   }
   if (response.status === 204) {
     return { data: undefined, status: response.status, headers: response.headers } as T;

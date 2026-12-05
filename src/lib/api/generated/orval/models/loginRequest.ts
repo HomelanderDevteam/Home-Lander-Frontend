@@ -7,11 +7,8 @@
  */
 
 export interface LoginRequest {
-  /**
-   * Registered email address
-   * @minLength 1
-   */
-  email: string;
+  /** @minLength 1 */
+  identifier: string;
   /** @minLength 1 */
   password: string;
 }

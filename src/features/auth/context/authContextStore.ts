@@ -7,7 +7,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   error: string | null;
   service: AuthService;
-  login(input: LoginInput): Promise<void>;
+  login(input: LoginInput): Promise<AuthUser>;
   logout(): Promise<void>;
   refreshSession(): Promise<void>;
 }
