@@ -81,8 +81,7 @@ export function WaitlistPage() {
 
         {/* Paragraph */}
         <p className="mb-5 text-sm leading-[1.6] text-[#444] sm:text-base">
-          Get early access to houses, land and agents, plus investment opportunities, verified
-          news and market insights.
+         Get early access to houses, land and trusted agents, along with investment opportunities, verified news and market insights.
         </p>
 
         {/* Form */}
