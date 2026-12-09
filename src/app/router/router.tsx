@@ -104,7 +104,17 @@ export const router = createBrowserRouter([
   {
     path: 'dashboard',
     element: (
-      <RoleBasedRoute roles={['buyer', 'property-owner', 'agent-applicant', 'approved-agent']}>
+      <RoleBasedRoute
+        roles={[
+          'user',
+          'buyer',
+          'property-owner',
+          'agent-applicant',
+          'approved-agent',
+          'admin',
+          'super-admin',
+        ]}
+      >
         <DashboardLayout />
       </RoleBasedRoute>
     ),
@@ -191,7 +201,7 @@ export const router = createBrowserRouter([
   {
     path: 'admin/dashboard',
     element: (
-      <RoleBasedRoute roles={['admin', 'super-admin']}>
+      <RoleBasedRoute roles={['super-admin']} permissions={['users.view', 'users.manage_status']}>
         <DashboardLayout />
       </RoleBasedRoute>
     ),

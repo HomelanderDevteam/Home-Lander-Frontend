@@ -6,11 +6,17 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './actionEnum';
 export * from './adminCreateRequest';
+export * from './assignedCustomAccountRole';
 export * from './authResponse';
 export * from './blankEnum';
+export * from './category462Enum';
 export * from './changePasswordRequest';
 export * from './csrfTokenResponse';
+export * from './customAccountRole';
+export * from './customAccountRoleCreateCategoryEnum';
+export * from './customAccountRoleCreateRequest';
 export * from './detailResponse';
 export * from './documentTypesEnum';
 export * from './emailTokenRequest';
@@ -23,12 +29,19 @@ export * from './logoutRequest';
 export * from './passwordResetRequest';
 export * from './passwordResetRequestRequest';
 export * from './patchedAdminUpdateRequest';
+export * from './patchedCustomAccountRoleAssignmentRequest';
+export * from './patchedCustomAccountRoleUpdateRequest';
 export * from './patchedProfileUpdateRequest';
 export * from './patchedUserActivationRequest';
 export * from './patchedUserRoleUpdateRequest';
+export * from './permissionCatalogItem';
+export * from './permissionsEnum';
 export * from './refreshRequestRequest';
 export * from './registerRequest';
 export * from './registrationResponse';
+export * from './roleAssignmentHistory';
+export * from './roleCatalogResponse';
+export * from './roleDefinition';
 export * from './roleEnum';
 export * from './securityAuditEvent';
 export * from './sessionResponse';

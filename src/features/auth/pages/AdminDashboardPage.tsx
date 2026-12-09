@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AuthFeedback } from '../components/AuthFeedback';
 import { Card } from '../../../components/ui/Card';
-import {
-  authUsersList,
-  authUsersPartialUpdate,
-} from '../../../lib/api/generated/orval/endpoints';
+import { authUsersList, authUsersPartialUpdate } from '../../../lib/api/generated/orval/endpoints';
 import type { User as ManagedUser } from '../../../lib/api/generated/orval/models';
+import { useAuth } from '../context/useAuth';
 
 export function AdminDashboardPage() {
+  const { user: account } = useAuth();
+  const canManageUsers = account?.permissions.includes('users.manage_status') ?? false;
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +18,9 @@ export function AdminDashboardPage() {
       const response = await authUsersList();
       setUsers(response.data);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Could not load user accounts.');
+      setError(
+        requestError instanceof Error ? requestError.message : 'Could not load user accounts.',
+      );
     } finally {
       setLoading(false);
     }
@@ -32,11 +34,11 @@ export function AdminDashboardPage() {
     setError(null);
     try {
       const response = await authUsersPartialUpdate(user.id, { is_active: isActive });
-      setUsers((current) =>
-        current.map((item) => (item.id === user.id ? response.data : item)),
-      );
+      setUsers((current) => current.map((item) => (item.id === user.id ? response.data : item)));
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Could not update this account.');
+      setError(
+        requestError instanceof Error ? requestError.message : 'Could not update this account.',
+      );
     }
   };
 
@@ -44,7 +46,9 @@ export function AdminDashboardPage() {
     <section className='grid gap-6'>
       <div>
         <p className='text-sm font-semibold text-brand-primary'>HomeLander administration</p>
-        <h1 className='mt-2 text-3xl font-semibold tracking-tight text-text-primary'>Admin dashboard</h1>
+        <h1 className='mt-2 text-3xl font-semibold tracking-tight text-text-primary'>
+          Admin dashboard
+        </h1>
         <p className='mt-2 text-sm leading-6 text-text-muted'>
           Review normal user accounts and their active status. Property and verification management
           will be available when those backend modules are implemented.
@@ -77,13 +81,15 @@ export function AdminDashboardPage() {
                     {user.is_active ? 'Active' : 'Suspended'}
                   </p>
                 </div>
-                <button
-                  className='rounded-control border border-border px-3 py-2 text-sm font-semibold text-text-primary hover:bg-background'
-                  onClick={() => void setUserActive(user, !user.is_active)}
-                  type='button'
-                >
-                  {user.is_active ? 'Suspend' : 'Reactivate'}
-                </button>
+                {canManageUsers ? (
+                  <button
+                    className='rounded-control border border-border px-3 py-2 text-sm font-semibold text-text-primary hover:bg-background'
+                    onClick={() => void setUserActive(user, !user.is_active)}
+                    type='button'
+                  >
+                    {user.is_active ? 'Suspend' : 'Reactivate'}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>

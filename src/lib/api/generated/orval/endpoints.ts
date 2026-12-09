@@ -5,10 +5,7 @@
  * Backend API for the HomeLander property platform.
  * OpenAPI spec version: 0.1.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -21,7 +18,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -29,6 +26,8 @@ import type {
   AuthResponse,
   ChangePasswordRequest,
   CsrfTokenResponse,
+  CustomAccountRole,
+  CustomAccountRoleCreateRequest,
   DetailResponse,
   EmailTokenRequest,
   GoogleAuthRequest,
@@ -39,24 +38,26 @@ import type {
   PasswordResetRequest,
   PasswordResetRequestRequest,
   PatchedAdminUpdateRequest,
+  PatchedCustomAccountRoleAssignmentRequest,
+  PatchedCustomAccountRoleUpdateRequest,
   PatchedProfileUpdateRequest,
   PatchedUserActivationRequest,
   PatchedUserRoleUpdateRequest,
+  PermissionCatalogItem,
   RefreshRequestRequest,
   RegisterRequest,
   RegistrationResponse,
+  RoleAssignmentHistory,
+  RoleCatalogResponse,
   SecurityAuditEvent,
   SessionResponse,
   User,
-  WaitlistJoinRequest
+  WaitlistJoinRequest,
 } from './models';
 
 import { customFetch } from '../../orvalFetch';
 
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 /**
  * Endpoints that do not need a login.
@@ -66,673 +67,752 @@ to login/register, the request must still work instead of failing with a token e
  * @summary Log in with email and password
  */
 export type authAdminLoginCreateResponse200 = {
-  data: AuthResponse
-  status: 200
-}
-    
-export type authAdminLoginCreateResponseSuccess = (authAdminLoginCreateResponse200) & {
+  data: AuthResponse;
+  status: 200;
+};
+
+export type authAdminLoginCreateResponseSuccess = authAdminLoginCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authAdminLoginCreateResponse = (authAdminLoginCreateResponseSuccess)
+export type authAdminLoginCreateResponse = authAdminLoginCreateResponseSuccess;
 
 export const getAuthAdminLoginCreateUrl = () => {
+  return `/api/v1/auth/admin/login/`;
+};
 
-
-  
-
-  return `/api/v1/auth/admin/login/`
-}
-
-export const authAdminLoginCreate = async (loginRequest: LoginRequest, options?: RequestInit): Promise<authAdminLoginCreateResponse> => {
-  
-  return customFetch<authAdminLoginCreateResponse>(getAuthAdminLoginCreateUrl(),
-  {      
+export const authAdminLoginCreate = async (
+  loginRequest: LoginRequest,
+  options?: RequestInit,
+): Promise<authAdminLoginCreateResponse> => {
+  return customFetch<authAdminLoginCreateResponse>(getAuthAdminLoginCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      loginRequest,)
-  }
-);}
+    body: JSON.stringify(loginRequest),
+  });
+};
 
+export const getAuthAdminLoginCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authAdminLoginCreate>>,
+    TError,
+    { data: LoginRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authAdminLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationKey = ['authAdminLoginCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authAdminLoginCreate>>,
+    { data: LoginRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authAdminLoginCreate(data, requestOptions);
+  };
 
-export const getAuthAdminLoginCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authAdminLoginCreate>>, TError,{data: LoginRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authAdminLoginCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthAdminLoginCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authAdminLoginCreate>>
+>;
+export type AuthAdminLoginCreateMutationBody = LoginRequest;
+export type AuthAdminLoginCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authAdminLoginCreate>>, {data: LoginRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authAdminLoginCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthAdminLoginCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authAdminLoginCreate>>>
-    export type AuthAdminLoginCreateMutationBody = LoginRequest
-    export type AuthAdminLoginCreateMutationError = unknown
-
-    /**
+/**
  * @summary Log in with email and password
  */
-export const useAuthAdminLoginCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authAdminLoginCreate>>,
-        TError,
-        {data: LoginRequest},
-        TContext
-      > => {
+export const useAuthAdminLoginCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authAdminLoginCreate>>,
+      TError,
+      { data: LoginRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authAdminLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthAdminLoginCreateMutationOptions(options);
 
-      const mutationOptions = getAuthAdminLoginCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary List admin accounts
  */
 export type authAdminsListResponse200 = {
-  data: User[]
-  status: 200
-}
-    
-export type authAdminsListResponseSuccess = (authAdminsListResponse200) & {
+  data: User[];
+  status: 200;
+};
+
+export type authAdminsListResponseSuccess = authAdminsListResponse200 & {
   headers: Headers;
 };
-;
-
-export type authAdminsListResponse = (authAdminsListResponseSuccess)
+export type authAdminsListResponse = authAdminsListResponseSuccess;
 
 export const getAuthAdminsListUrl = () => {
+  return `/api/v1/auth/admins/`;
+};
 
-
-  
-
-  return `/api/v1/auth/admins/`
-}
-
-export const authAdminsList = async ( options?: RequestInit): Promise<authAdminsListResponse> => {
-  
-  return customFetch<authAdminsListResponse>(getAuthAdminsListUrl(),
-  {      
+export const authAdminsList = async (options?: RequestInit): Promise<authAdminsListResponse> => {
+  return customFetch<authAdminsListResponse>(getAuthAdminsListUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthAdminsListQueryKey = () => {
-    return [
-    `/api/v1/auth/admins/`
-    ] as const;
-    }
+  return [`/api/v1/auth/admins/`] as const;
+};
 
-    
-export const getAuthAdminsListQueryOptions = <TData = Awaited<ReturnType<typeof authAdminsList>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthAdminsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authAdminsList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthAdminsListQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthAdminsListQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authAdminsList>>> = ({ signal }) =>
+    authAdminsList({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authAdminsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authAdminsList>>> = ({ signal }) => authAdminsList({ signal, ...requestOptions });
+export type AuthAdminsListQueryResult = NonNullable<Awaited<ReturnType<typeof authAdminsList>>>;
+export type AuthAdminsListQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthAdminsListQueryResult = NonNullable<Awaited<ReturnType<typeof authAdminsList>>>
-export type AuthAdminsListQueryError = unknown
-
-
-export function useAuthAdminsList<TData = Awaited<ReturnType<typeof authAdminsList>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>> & Pick<
+export function useAuthAdminsList<
+  TData = Awaited<ReturnType<typeof authAdminsList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authAdminsList>>,
           TError,
           Awaited<ReturnType<typeof authAdminsList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthAdminsList<TData = Awaited<ReturnType<typeof authAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthAdminsList<
+  TData = Awaited<ReturnType<typeof authAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authAdminsList>>,
           TError,
           Awaited<ReturnType<typeof authAdminsList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthAdminsList<TData = Awaited<ReturnType<typeof authAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthAdminsList<
+  TData = Awaited<ReturnType<typeof authAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary List admin accounts
  */
 
-export function useAuthAdminsList<TData = Awaited<ReturnType<typeof authAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthAdminsList<
+  TData = Awaited<ReturnType<typeof authAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAdminsList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthAdminsListQueryOptions(options);
 
-  const queryOptions = getAuthAdminsListQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * @summary Create an admin account
  */
 export type authAdminsCreateResponse201 = {
-  data: User
-  status: 201
-}
-    
-export type authAdminsCreateResponseSuccess = (authAdminsCreateResponse201) & {
+  data: User;
+  status: 201;
+};
+
+export type authAdminsCreateResponseSuccess = authAdminsCreateResponse201 & {
   headers: Headers;
 };
-;
-
-export type authAdminsCreateResponse = (authAdminsCreateResponseSuccess)
+export type authAdminsCreateResponse = authAdminsCreateResponseSuccess;
 
 export const getAuthAdminsCreateUrl = () => {
+  return `/api/v1/auth/admins/`;
+};
 
-
-  
-
-  return `/api/v1/auth/admins/`
-}
-
-export const authAdminsCreate = async (adminCreateRequest: AdminCreateRequest, options?: RequestInit): Promise<authAdminsCreateResponse> => {
-  
-  return customFetch<authAdminsCreateResponse>(getAuthAdminsCreateUrl(),
-  {      
+export const authAdminsCreate = async (
+  adminCreateRequest: AdminCreateRequest,
+  options?: RequestInit,
+): Promise<authAdminsCreateResponse> => {
+  return customFetch<authAdminsCreateResponse>(getAuthAdminsCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      adminCreateRequest,)
-  }
-);}
+    body: JSON.stringify(adminCreateRequest),
+  });
+};
 
+export const getAuthAdminsCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authAdminsCreate>>,
+    TError,
+    { data: AdminCreateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authAdminsCreate>>,
+  TError,
+  { data: AdminCreateRequest },
+  TContext
+> => {
+  const mutationKey = ['authAdminsCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authAdminsCreate>>,
+    { data: AdminCreateRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authAdminsCreate(data, requestOptions);
+  };
 
-export const getAuthAdminsCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authAdminsCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthAdminsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authAdminsCreate>>
+>;
+export type AuthAdminsCreateMutationBody = AdminCreateRequest;
+export type AuthAdminsCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authAdminsCreate>>, {data: AdminCreateRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authAdminsCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthAdminsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authAdminsCreate>>>
-    export type AuthAdminsCreateMutationBody = AdminCreateRequest
-    export type AuthAdminsCreateMutationError = unknown
-
-    /**
+/**
  * @summary Create an admin account
  */
-export const useAuthAdminsCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authAdminsCreate>>,
-        TError,
-        {data: AdminCreateRequest},
-        TContext
-      > => {
+export const useAuthAdminsCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authAdminsCreate>>,
+      TError,
+      { data: AdminCreateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authAdminsCreate>>,
+  TError,
+  { data: AdminCreateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthAdminsCreateMutationOptions(options);
 
-      const mutationOptions = getAuthAdminsCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary Update an admin account
  */
 export type authAdminsPartialUpdateResponse200 = {
-  data: User
-  status: 200
-}
-    
-export type authAdminsPartialUpdateResponseSuccess = (authAdminsPartialUpdateResponse200) & {
+  data: User;
+  status: 200;
+};
+
+export type authAdminsPartialUpdateResponseSuccess = authAdminsPartialUpdateResponse200 & {
   headers: Headers;
 };
-;
+export type authAdminsPartialUpdateResponse = authAdminsPartialUpdateResponseSuccess;
 
-export type authAdminsPartialUpdateResponse = (authAdminsPartialUpdateResponseSuccess)
+export const getAuthAdminsPartialUpdateUrl = (id: string) => {
+  return `/api/v1/auth/admins/${id}/`;
+};
 
-export const getAuthAdminsPartialUpdateUrl = (id: string,) => {
-
-
-  
-
-  return `/api/v1/auth/admins/${id}/`
-}
-
-export const authAdminsPartialUpdate = async (id: string,
-    patchedAdminUpdateRequest: PatchedAdminUpdateRequest, options?: RequestInit): Promise<authAdminsPartialUpdateResponse> => {
-  
-  return customFetch<authAdminsPartialUpdateResponse>(getAuthAdminsPartialUpdateUrl(id),
-  {      
+export const authAdminsPartialUpdate = async (
+  id: string,
+  patchedAdminUpdateRequest: PatchedAdminUpdateRequest,
+  options?: RequestInit,
+): Promise<authAdminsPartialUpdateResponse> => {
+  return customFetch<authAdminsPartialUpdateResponse>(getAuthAdminsPartialUpdateUrl(id), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      patchedAdminUpdateRequest,)
-  }
-);}
+    body: JSON.stringify(patchedAdminUpdateRequest),
+  });
+};
 
+export const getAuthAdminsPartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
+    TError,
+    { id: string; data: PatchedAdminUpdateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedAdminUpdateRequest },
+  TContext
+> => {
+  const mutationKey = ['authAdminsPartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
+    { id: string; data: PatchedAdminUpdateRequest }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return authAdminsPartialUpdate(id, data, requestOptions);
+  };
 
-export const getAuthAdminsPartialUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsPartialUpdate>>, TError,{id: string;data: PatchedAdminUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authAdminsPartialUpdate>>, TError,{id: string;data: PatchedAdminUpdateRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authAdminsPartialUpdate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthAdminsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authAdminsPartialUpdate>>
+>;
+export type AuthAdminsPartialUpdateMutationBody = PatchedAdminUpdateRequest;
+export type AuthAdminsPartialUpdateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authAdminsPartialUpdate>>, {id: string;data: PatchedAdminUpdateRequest}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  authAdminsPartialUpdate(id,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthAdminsPartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof authAdminsPartialUpdate>>>
-    export type AuthAdminsPartialUpdateMutationBody = PatchedAdminUpdateRequest
-    export type AuthAdminsPartialUpdateMutationError = unknown
-
-    /**
+/**
  * @summary Update an admin account
  */
-export const useAuthAdminsPartialUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsPartialUpdate>>, TError,{id: string;data: PatchedAdminUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
-        TError,
-        {id: string;data: PatchedAdminUpdateRequest},
-        TContext
-      > => {
+export const useAuthAdminsPartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
+      TError,
+      { id: string; data: PatchedAdminUpdateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authAdminsPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedAdminUpdateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthAdminsPartialUpdateMutationOptions(options);
 
-      const mutationOptions = getAuthAdminsPartialUpdateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary Deactivate an admin account
  */
 export type authAdminsDestroyResponse204 = {
-  data: void
-  status: 204
-}
-    
-export type authAdminsDestroyResponseSuccess = (authAdminsDestroyResponse204) & {
+  data: void;
+  status: 204;
+};
+
+export type authAdminsDestroyResponseSuccess = authAdminsDestroyResponse204 & {
   headers: Headers;
 };
-;
+export type authAdminsDestroyResponse = authAdminsDestroyResponseSuccess;
 
-export type authAdminsDestroyResponse = (authAdminsDestroyResponseSuccess)
+export const getAuthAdminsDestroyUrl = (id: string) => {
+  return `/api/v1/auth/admins/${id}/`;
+};
 
-export const getAuthAdminsDestroyUrl = (id: string,) => {
-
-
-  
-
-  return `/api/v1/auth/admins/${id}/`
-}
-
-export const authAdminsDestroy = async (id: string, options?: RequestInit): Promise<authAdminsDestroyResponse> => {
-  
-  return customFetch<authAdminsDestroyResponse>(getAuthAdminsDestroyUrl(id),
-  {      
+export const authAdminsDestroy = async (
+  id: string,
+  options?: RequestInit,
+): Promise<authAdminsDestroyResponse> => {
+  return customFetch<authAdminsDestroyResponse>(getAuthAdminsDestroyUrl(id), {
     ...options,
-    method: 'DELETE'
-    
-    
-  }
-);}
+    method: 'DELETE',
+  });
+};
 
+export const getAuthAdminsDestroyMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authAdminsDestroy>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authAdminsDestroy>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['authAdminsDestroy'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authAdminsDestroy>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
 
+    return authAdminsDestroy(id, requestOptions);
+  };
 
-export const getAuthAdminsDestroyMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsDestroy>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authAdminsDestroy>>, TError,{id: string}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authAdminsDestroy'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthAdminsDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authAdminsDestroy>>
+>;
 
-      
+export type AuthAdminsDestroyMutationError = unknown;
 
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authAdminsDestroy>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  authAdminsDestroy(id,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthAdminsDestroyMutationResult = NonNullable<Awaited<ReturnType<typeof authAdminsDestroy>>>
-    
-    export type AuthAdminsDestroyMutationError = unknown
-
-    /**
+/**
  * @summary Deactivate an admin account
  */
-export const useAuthAdminsDestroy = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authAdminsDestroy>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authAdminsDestroy>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
+export const useAuthAdminsDestroy = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authAdminsDestroy>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authAdminsDestroy>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationOptions = getAuthAdminsDestroyMutationOptions(options);
 
-      const mutationOptions = getAuthAdminsDestroyMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary List security audit events
  */
 export type authAuditListResponse200 = {
-  data: SecurityAuditEvent[]
-  status: 200
-}
-    
-export type authAuditListResponseSuccess = (authAuditListResponse200) & {
+  data: SecurityAuditEvent[];
+  status: 200;
+};
+
+export type authAuditListResponseSuccess = authAuditListResponse200 & {
   headers: Headers;
 };
-;
-
-export type authAuditListResponse = (authAuditListResponseSuccess)
+export type authAuditListResponse = authAuditListResponseSuccess;
 
 export const getAuthAuditListUrl = () => {
+  return `/api/v1/auth/audit/`;
+};
 
-
-  
-
-  return `/api/v1/auth/audit/`
-}
-
-export const authAuditList = async ( options?: RequestInit): Promise<authAuditListResponse> => {
-  
-  return customFetch<authAuditListResponse>(getAuthAuditListUrl(),
-  {      
+export const authAuditList = async (options?: RequestInit): Promise<authAuditListResponse> => {
+  return customFetch<authAuditListResponse>(getAuthAuditListUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthAuditListQueryKey = () => {
-    return [
-    `/api/v1/auth/audit/`
-    ] as const;
-    }
+  return [`/api/v1/auth/audit/`] as const;
+};
 
-    
-export const getAuthAuditListQueryOptions = <TData = Awaited<ReturnType<typeof authAuditList>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthAuditListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authAuditList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthAuditListQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthAuditListQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authAuditList>>> = ({ signal }) =>
+    authAuditList({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authAuditList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authAuditList>>> = ({ signal }) => authAuditList({ signal, ...requestOptions });
+export type AuthAuditListQueryResult = NonNullable<Awaited<ReturnType<typeof authAuditList>>>;
+export type AuthAuditListQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthAuditListQueryResult = NonNullable<Awaited<ReturnType<typeof authAuditList>>>
-export type AuthAuditListQueryError = unknown
-
-
-export function useAuthAuditList<TData = Awaited<ReturnType<typeof authAuditList>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>> & Pick<
+export function useAuthAuditList<
+  TData = Awaited<ReturnType<typeof authAuditList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authAuditList>>,
           TError,
           Awaited<ReturnType<typeof authAuditList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthAuditList<TData = Awaited<ReturnType<typeof authAuditList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthAuditList<
+  TData = Awaited<ReturnType<typeof authAuditList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authAuditList>>,
           TError,
           Awaited<ReturnType<typeof authAuditList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthAuditList<TData = Awaited<ReturnType<typeof authAuditList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthAuditList<
+  TData = Awaited<ReturnType<typeof authAuditList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary List security audit events
  */
 
-export function useAuthAuditList<TData = Awaited<ReturnType<typeof authAuditList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthAuditList<
+  TData = Awaited<ReturnType<typeof authAuditList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authAuditList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthAuditListQueryOptions(options);
 
-  const queryOptions = getAuthAuditListQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * @summary Get a CSRF token
  */
 export type authCsrfRetrieveResponse200 = {
-  data: CsrfTokenResponse
-  status: 200
-}
-    
-export type authCsrfRetrieveResponseSuccess = (authCsrfRetrieveResponse200) & {
+  data: CsrfTokenResponse;
+  status: 200;
+};
+
+export type authCsrfRetrieveResponseSuccess = authCsrfRetrieveResponse200 & {
   headers: Headers;
 };
-;
-
-export type authCsrfRetrieveResponse = (authCsrfRetrieveResponseSuccess)
+export type authCsrfRetrieveResponse = authCsrfRetrieveResponseSuccess;
 
 export const getAuthCsrfRetrieveUrl = () => {
+  return `/api/v1/auth/csrf/`;
+};
 
-
-  
-
-  return `/api/v1/auth/csrf/`
-}
-
-export const authCsrfRetrieve = async ( options?: RequestInit): Promise<authCsrfRetrieveResponse> => {
-  
-  return customFetch<authCsrfRetrieveResponse>(getAuthCsrfRetrieveUrl(),
-  {      
+export const authCsrfRetrieve = async (
+  options?: RequestInit,
+): Promise<authCsrfRetrieveResponse> => {
+  return customFetch<authCsrfRetrieveResponse>(getAuthCsrfRetrieveUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthCsrfRetrieveQueryKey = () => {
-    return [
-    `/api/v1/auth/csrf/`
-    ] as const;
-    }
+  return [`/api/v1/auth/csrf/`] as const;
+};
 
-    
-export const getAuthCsrfRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof authCsrfRetrieve>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthCsrfRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthCsrfRetrieveQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthCsrfRetrieveQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authCsrfRetrieve>>> = ({ signal }) =>
+    authCsrfRetrieve({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authCsrfRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authCsrfRetrieve>>> = ({ signal }) => authCsrfRetrieve({ signal, ...requestOptions });
+export type AuthCsrfRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authCsrfRetrieve>>>;
+export type AuthCsrfRetrieveQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthCsrfRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authCsrfRetrieve>>>
-export type AuthCsrfRetrieveQueryError = unknown
-
-
-export function useAuthCsrfRetrieve<TData = Awaited<ReturnType<typeof authCsrfRetrieve>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>> & Pick<
+export function useAuthCsrfRetrieve<
+  TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authCsrfRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authCsrfRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthCsrfRetrieve<TData = Awaited<ReturnType<typeof authCsrfRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthCsrfRetrieve<
+  TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authCsrfRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authCsrfRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthCsrfRetrieve<TData = Awaited<ReturnType<typeof authCsrfRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthCsrfRetrieve<
+  TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Get a CSRF token
  */
 
-export function useAuthCsrfRetrieve<TData = Awaited<ReturnType<typeof authCsrfRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthCsrfRetrieve<
+  TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authCsrfRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthCsrfRetrieveQueryOptions(options);
 
-  const queryOptions = getAuthCsrfRetrieveQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * Endpoints that do not need a login.
@@ -741,368 +821,407 @@ authentication_classes is empty on purpose: if the app sends an old or expired t
 to login/register, the request must still work instead of failing with a token error.
  */
 export type authEmailVerifyCreateResponse200 = {
-  data: AuthResponse
-  status: 200
-}
-    
-export type authEmailVerifyCreateResponseSuccess = (authEmailVerifyCreateResponse200) & {
+  data: AuthResponse;
+  status: 200;
+};
+
+export type authEmailVerifyCreateResponseSuccess = authEmailVerifyCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authEmailVerifyCreateResponse = (authEmailVerifyCreateResponseSuccess)
+export type authEmailVerifyCreateResponse = authEmailVerifyCreateResponseSuccess;
 
 export const getAuthEmailVerifyCreateUrl = () => {
+  return `/api/v1/auth/email/verify/`;
+};
 
-
-  
-
-  return `/api/v1/auth/email/verify/`
-}
-
-export const authEmailVerifyCreate = async (emailTokenRequest: EmailTokenRequest, options?: RequestInit): Promise<authEmailVerifyCreateResponse> => {
-  
-  return customFetch<authEmailVerifyCreateResponse>(getAuthEmailVerifyCreateUrl(),
-  {      
+export const authEmailVerifyCreate = async (
+  emailTokenRequest: EmailTokenRequest,
+  options?: RequestInit,
+): Promise<authEmailVerifyCreateResponse> => {
+  return customFetch<authEmailVerifyCreateResponse>(getAuthEmailVerifyCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      emailTokenRequest,)
-  }
-);}
+    body: JSON.stringify(emailTokenRequest),
+  });
+};
 
+export const getAuthEmailVerifyCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authEmailVerifyCreate>>,
+    TError,
+    { data: EmailTokenRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authEmailVerifyCreate>>,
+  TError,
+  { data: EmailTokenRequest },
+  TContext
+> => {
+  const mutationKey = ['authEmailVerifyCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authEmailVerifyCreate>>,
+    { data: EmailTokenRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authEmailVerifyCreate(data, requestOptions);
+  };
 
-export const getAuthEmailVerifyCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authEmailVerifyCreate>>, TError,{data: EmailTokenRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authEmailVerifyCreate>>, TError,{data: EmailTokenRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authEmailVerifyCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthEmailVerifyCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authEmailVerifyCreate>>
+>;
+export type AuthEmailVerifyCreateMutationBody = EmailTokenRequest;
+export type AuthEmailVerifyCreateMutationError = unknown;
 
-      
+export const useAuthEmailVerifyCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authEmailVerifyCreate>>,
+      TError,
+      { data: EmailTokenRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authEmailVerifyCreate>>,
+  TError,
+  { data: EmailTokenRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthEmailVerifyCreateMutationOptions(options);
 
+  return useMutation(mutationOptions, queryClient);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authEmailVerifyCreate>>, {data: EmailTokenRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authEmailVerifyCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthEmailVerifyCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authEmailVerifyCreate>>>
-    export type AuthEmailVerifyCreateMutationBody = EmailTokenRequest
-    export type AuthEmailVerifyCreateMutationError = unknown
-
-    export const useAuthEmailVerifyCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authEmailVerifyCreate>>, TError,{data: EmailTokenRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authEmailVerifyCreate>>,
-        TError,
-        {data: EmailTokenRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getAuthEmailVerifyCreateMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Authenticates a Google account using its verified email. A phone number is optional.
  * @summary Sign up or log in with Google
  */
 export type authGoogleCreateResponse200 = {
-  data: AuthResponse
-  status: 200
-}
-    
-export type authGoogleCreateResponseSuccess = (authGoogleCreateResponse200) & {
+  data: AuthResponse;
+  status: 200;
+};
+
+export type authGoogleCreateResponseSuccess = authGoogleCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authGoogleCreateResponse = (authGoogleCreateResponseSuccess)
+export type authGoogleCreateResponse = authGoogleCreateResponseSuccess;
 
 export const getAuthGoogleCreateUrl = () => {
+  return `/api/v1/auth/google/`;
+};
 
-
-  
-
-  return `/api/v1/auth/google/`
-}
-
-export const authGoogleCreate = async (googleAuthRequest: GoogleAuthRequest, options?: RequestInit): Promise<authGoogleCreateResponse> => {
-  
-  return customFetch<authGoogleCreateResponse>(getAuthGoogleCreateUrl(),
-  {      
+export const authGoogleCreate = async (
+  googleAuthRequest: GoogleAuthRequest,
+  options?: RequestInit,
+): Promise<authGoogleCreateResponse> => {
+  return customFetch<authGoogleCreateResponse>(getAuthGoogleCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      googleAuthRequest,)
-  }
-);}
+    body: JSON.stringify(googleAuthRequest),
+  });
+};
 
+export const getAuthGoogleCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authGoogleCreate>>,
+    TError,
+    { data: GoogleAuthRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authGoogleCreate>>,
+  TError,
+  { data: GoogleAuthRequest },
+  TContext
+> => {
+  const mutationKey = ['authGoogleCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authGoogleCreate>>,
+    { data: GoogleAuthRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authGoogleCreate(data, requestOptions);
+  };
 
-export const getAuthGoogleCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authGoogleCreate>>, TError,{data: GoogleAuthRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authGoogleCreate>>, TError,{data: GoogleAuthRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authGoogleCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthGoogleCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authGoogleCreate>>
+>;
+export type AuthGoogleCreateMutationBody = GoogleAuthRequest;
+export type AuthGoogleCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authGoogleCreate>>, {data: GoogleAuthRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authGoogleCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthGoogleCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authGoogleCreate>>>
-    export type AuthGoogleCreateMutationBody = GoogleAuthRequest
-    export type AuthGoogleCreateMutationError = unknown
-
-    /**
+/**
  * @summary Sign up or log in with Google
  */
-export const useAuthGoogleCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authGoogleCreate>>, TError,{data: GoogleAuthRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authGoogleCreate>>,
-        TError,
-        {data: GoogleAuthRequest},
-        TContext
-      > => {
+export const useAuthGoogleCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authGoogleCreate>>,
+      TError,
+      { data: GoogleAuthRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authGoogleCreate>>,
+  TError,
+  { data: GoogleAuthRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthGoogleCreateMutationOptions(options);
 
-      const mutationOptions = getAuthGoogleCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Returns status NOT_SUBMITTED if the user has never submitted.
  * @summary Get my latest KYC submission
  */
 export type authKycRetrieveResponse200 = {
-  data: KYCSubmission
-  status: 200
-}
-    
-export type authKycRetrieveResponseSuccess = (authKycRetrieveResponse200) & {
+  data: KYCSubmission;
+  status: 200;
+};
+
+export type authKycRetrieveResponseSuccess = authKycRetrieveResponse200 & {
   headers: Headers;
 };
-;
-
-export type authKycRetrieveResponse = (authKycRetrieveResponseSuccess)
+export type authKycRetrieveResponse = authKycRetrieveResponseSuccess;
 
 export const getAuthKycRetrieveUrl = () => {
+  return `/api/v1/auth/kyc/`;
+};
 
-
-  
-
-  return `/api/v1/auth/kyc/`
-}
-
-export const authKycRetrieve = async ( options?: RequestInit): Promise<authKycRetrieveResponse> => {
-  
-  return customFetch<authKycRetrieveResponse>(getAuthKycRetrieveUrl(),
-  {      
+export const authKycRetrieve = async (options?: RequestInit): Promise<authKycRetrieveResponse> => {
+  return customFetch<authKycRetrieveResponse>(getAuthKycRetrieveUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthKycRetrieveQueryKey = () => {
-    return [
-    `/api/v1/auth/kyc/`
-    ] as const;
-    }
+  return [`/api/v1/auth/kyc/`] as const;
+};
 
-    
-export const getAuthKycRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof authKycRetrieve>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthKycRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof authKycRetrieve>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthKycRetrieveQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthKycRetrieveQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authKycRetrieve>>> = ({ signal }) =>
+    authKycRetrieve({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authKycRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authKycRetrieve>>> = ({ signal }) => authKycRetrieve({ signal, ...requestOptions });
+export type AuthKycRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authKycRetrieve>>>;
+export type AuthKycRetrieveQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthKycRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authKycRetrieve>>>
-export type AuthKycRetrieveQueryError = unknown
-
-
-export function useAuthKycRetrieve<TData = Awaited<ReturnType<typeof authKycRetrieve>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>> & Pick<
+export function useAuthKycRetrieve<
+  TData = Awaited<ReturnType<typeof authKycRetrieve>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authKycRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authKycRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthKycRetrieve<TData = Awaited<ReturnType<typeof authKycRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthKycRetrieve<
+  TData = Awaited<ReturnType<typeof authKycRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authKycRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authKycRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthKycRetrieve<TData = Awaited<ReturnType<typeof authKycRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthKycRetrieve<
+  TData = Awaited<ReturnType<typeof authKycRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Get my latest KYC submission
  */
 
-export function useAuthKycRetrieve<TData = Awaited<ReturnType<typeof authKycRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthKycRetrieve<
+  TData = Awaited<ReturnType<typeof authKycRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authKycRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthKycRetrieveQueryOptions(options);
 
-  const queryOptions = getAuthKycRetrieveQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * @summary Submit KYC documents
  */
 export type authKycCreateResponse201 = {
-  data: KYCSubmission
-  status: 201
-}
-    
-export type authKycCreateResponseSuccess = (authKycCreateResponse201) & {
+  data: KYCSubmission;
+  status: 201;
+};
+
+export type authKycCreateResponseSuccess = authKycCreateResponse201 & {
   headers: Headers;
 };
-;
-
-export type authKycCreateResponse = (authKycCreateResponseSuccess)
+export type authKycCreateResponse = authKycCreateResponseSuccess;
 
 export const getAuthKycCreateUrl = () => {
+  return `/api/v1/auth/kyc/`;
+};
 
+export const authKycCreate = async (
+  kYCSubmitRequest: KYCSubmitRequest,
+  options?: RequestInit,
+): Promise<authKycCreateResponse> => {
+  const formData = new FormData();
+  kYCSubmitRequest.document_types.forEach((value) => formData.append(`document_types`, value));
+  kYCSubmitRequest.documents.forEach((value) => formData.append(`documents`, value));
 
-  
-
-  return `/api/v1/auth/kyc/`
-}
-
-export const authKycCreate = async (kYCSubmitRequest: KYCSubmitRequest, options?: RequestInit): Promise<authKycCreateResponse> => {
-    const formData = new FormData();
-kYCSubmitRequest.document_types.forEach(value => formData.append(`document_types`, value));
-kYCSubmitRequest.documents.forEach(value => formData.append(`documents`, value));
-
-  return customFetch<authKycCreateResponse>(getAuthKycCreateUrl(),
-  {      
+  return customFetch<authKycCreateResponse>(getAuthKycCreateUrl(), {
     ...options,
-    method: 'POST'
-    ,
-    body: 
-      formData,
-  }
-);}
+    method: 'POST',
+    body: formData,
+  });
+};
 
+export const getAuthKycCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authKycCreate>>,
+    TError,
+    { data: KYCSubmitRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authKycCreate>>,
+  TError,
+  { data: KYCSubmitRequest },
+  TContext
+> => {
+  const mutationKey = ['authKycCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authKycCreate>>,
+    { data: KYCSubmitRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authKycCreate(data, requestOptions);
+  };
 
-export const getAuthKycCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authKycCreate>>, TError,{data: KYCSubmitRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authKycCreate>>, TError,{data: KYCSubmitRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authKycCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthKycCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authKycCreate>>>;
+export type AuthKycCreateMutationBody = KYCSubmitRequest;
+export type AuthKycCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authKycCreate>>, {data: KYCSubmitRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authKycCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthKycCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authKycCreate>>>
-    export type AuthKycCreateMutationBody = KYCSubmitRequest
-    export type AuthKycCreateMutationError = unknown
-
-    /**
+/**
  * @summary Submit KYC documents
  */
-export const useAuthKycCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authKycCreate>>, TError,{data: KYCSubmitRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authKycCreate>>,
-        TError,
-        {data: KYCSubmitRequest},
-        TContext
-      > => {
+export const useAuthKycCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authKycCreate>>,
+      TError,
+      { data: KYCSubmitRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authKycCreate>>,
+  TError,
+  { data: KYCSubmitRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthKycCreateMutationOptions(options);
 
-      const mutationOptions = getAuthKycCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Endpoints that do not need a login.
 
@@ -1111,453 +1230,506 @@ to login/register, the request must still work instead of failing with a token e
  * @summary Log in with email and password
  */
 export type authLoginCreateResponse200 = {
-  data: AuthResponse
-  status: 200
-}
-    
-export type authLoginCreateResponseSuccess = (authLoginCreateResponse200) & {
+  data: AuthResponse;
+  status: 200;
+};
+
+export type authLoginCreateResponseSuccess = authLoginCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authLoginCreateResponse = (authLoginCreateResponseSuccess)
+export type authLoginCreateResponse = authLoginCreateResponseSuccess;
 
 export const getAuthLoginCreateUrl = () => {
+  return `/api/v1/auth/login/`;
+};
 
-
-  
-
-  return `/api/v1/auth/login/`
-}
-
-export const authLoginCreate = async (loginRequest: LoginRequest, options?: RequestInit): Promise<authLoginCreateResponse> => {
-  
-  return customFetch<authLoginCreateResponse>(getAuthLoginCreateUrl(),
-  {      
+export const authLoginCreate = async (
+  loginRequest: LoginRequest,
+  options?: RequestInit,
+): Promise<authLoginCreateResponse> => {
+  return customFetch<authLoginCreateResponse>(getAuthLoginCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      loginRequest,)
-  }
-);}
+    body: JSON.stringify(loginRequest),
+  });
+};
 
+export const getAuthLoginCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authLoginCreate>>,
+    TError,
+    { data: LoginRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationKey = ['authLoginCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authLoginCreate>>,
+    { data: LoginRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authLoginCreate(data, requestOptions);
+  };
 
-export const getAuthLoginCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authLoginCreate>>, TError,{data: LoginRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authLoginCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthLoginCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authLoginCreate>>
+>;
+export type AuthLoginCreateMutationBody = LoginRequest;
+export type AuthLoginCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLoginCreate>>, {data: LoginRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authLoginCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthLoginCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authLoginCreate>>>
-    export type AuthLoginCreateMutationBody = LoginRequest
-    export type AuthLoginCreateMutationError = unknown
-
-    /**
+/**
  * @summary Log in with email and password
  */
-export const useAuthLoginCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authLoginCreate>>,
-        TError,
-        {data: LoginRequest},
-        TContext
-      > => {
+export const useAuthLoginCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authLoginCreate>>,
+      TError,
+      { data: LoginRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthLoginCreateMutationOptions(options);
 
-      const mutationOptions = getAuthLoginCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Needs only the refresh token, so users can still log out after their access token expired.
  * @summary Log out (blacklists the refresh token)
  */
 export type authLogoutCreateResponse200 = {
-  data: DetailResponse
-  status: 200
-}
-    
-export type authLogoutCreateResponseSuccess = (authLogoutCreateResponse200) & {
+  data: DetailResponse;
+  status: 200;
+};
+
+export type authLogoutCreateResponseSuccess = authLogoutCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authLogoutCreateResponse = (authLogoutCreateResponseSuccess)
+export type authLogoutCreateResponse = authLogoutCreateResponseSuccess;
 
 export const getAuthLogoutCreateUrl = () => {
+  return `/api/v1/auth/logout/`;
+};
 
-
-  
-
-  return `/api/v1/auth/logout/`
-}
-
-export const authLogoutCreate = async (logoutRequest: LogoutRequest, options?: RequestInit): Promise<authLogoutCreateResponse> => {
-  
-  return customFetch<authLogoutCreateResponse>(getAuthLogoutCreateUrl(),
-  {      
+export const authLogoutCreate = async (
+  logoutRequest: LogoutRequest,
+  options?: RequestInit,
+): Promise<authLogoutCreateResponse> => {
+  return customFetch<authLogoutCreateResponse>(getAuthLogoutCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      logoutRequest,)
-  }
-);}
+    body: JSON.stringify(logoutRequest),
+  });
+};
 
+export const getAuthLogoutCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authLogoutCreate>>,
+    TError,
+    { data: LogoutRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authLogoutCreate>>,
+  TError,
+  { data: LogoutRequest },
+  TContext
+> => {
+  const mutationKey = ['authLogoutCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authLogoutCreate>>,
+    { data: LogoutRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authLogoutCreate(data, requestOptions);
+  };
 
-export const getAuthLogoutCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogoutCreate>>, TError,{data: LogoutRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authLogoutCreate>>, TError,{data: LogoutRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authLogoutCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthLogoutCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authLogoutCreate>>
+>;
+export type AuthLogoutCreateMutationBody = LogoutRequest;
+export type AuthLogoutCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLogoutCreate>>, {data: LogoutRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authLogoutCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthLogoutCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authLogoutCreate>>>
-    export type AuthLogoutCreateMutationBody = LogoutRequest
-    export type AuthLogoutCreateMutationError = unknown
-
-    /**
+/**
  * @summary Log out (blacklists the refresh token)
  */
-export const useAuthLogoutCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogoutCreate>>, TError,{data: LogoutRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authLogoutCreate>>,
-        TError,
-        {data: LogoutRequest},
-        TContext
-      > => {
+export const useAuthLogoutCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authLogoutCreate>>,
+      TError,
+      { data: LogoutRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authLogoutCreate>>,
+  TError,
+  { data: LogoutRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthLogoutCreateMutationOptions(options);
 
-      const mutationOptions = getAuthLogoutCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary Get my profile
  */
 export type authMeRetrieveResponse200 = {
-  data: User
-  status: 200
-}
-    
-export type authMeRetrieveResponseSuccess = (authMeRetrieveResponse200) & {
+  data: User;
+  status: 200;
+};
+
+export type authMeRetrieveResponseSuccess = authMeRetrieveResponse200 & {
   headers: Headers;
 };
-;
-
-export type authMeRetrieveResponse = (authMeRetrieveResponseSuccess)
+export type authMeRetrieveResponse = authMeRetrieveResponseSuccess;
 
 export const getAuthMeRetrieveUrl = () => {
+  return `/api/v1/auth/me/`;
+};
 
-
-  
-
-  return `/api/v1/auth/me/`
-}
-
-export const authMeRetrieve = async ( options?: RequestInit): Promise<authMeRetrieveResponse> => {
-  
-  return customFetch<authMeRetrieveResponse>(getAuthMeRetrieveUrl(),
-  {      
+export const authMeRetrieve = async (options?: RequestInit): Promise<authMeRetrieveResponse> => {
+  return customFetch<authMeRetrieveResponse>(getAuthMeRetrieveUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthMeRetrieveQueryKey = () => {
-    return [
-    `/api/v1/auth/me/`
-    ] as const;
-    }
+  return [`/api/v1/auth/me/`] as const;
+};
 
-    
-export const getAuthMeRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof authMeRetrieve>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthMeRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof authMeRetrieve>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthMeRetrieveQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthMeRetrieveQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authMeRetrieve>>> = ({ signal }) =>
+    authMeRetrieve({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authMeRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authMeRetrieve>>> = ({ signal }) => authMeRetrieve({ signal, ...requestOptions });
+export type AuthMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authMeRetrieve>>>;
+export type AuthMeRetrieveQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authMeRetrieve>>>
-export type AuthMeRetrieveQueryError = unknown
-
-
-export function useAuthMeRetrieve<TData = Awaited<ReturnType<typeof authMeRetrieve>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>> & Pick<
+export function useAuthMeRetrieve<
+  TData = Awaited<ReturnType<typeof authMeRetrieve>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authMeRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authMeRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthMeRetrieve<TData = Awaited<ReturnType<typeof authMeRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthMeRetrieve<
+  TData = Awaited<ReturnType<typeof authMeRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authMeRetrieve>>,
           TError,
           Awaited<ReturnType<typeof authMeRetrieve>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthMeRetrieve<TData = Awaited<ReturnType<typeof authMeRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthMeRetrieve<
+  TData = Awaited<ReturnType<typeof authMeRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Get my profile
  */
 
-export function useAuthMeRetrieve<TData = Awaited<ReturnType<typeof authMeRetrieve>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthMeRetrieve<
+  TData = Awaited<ReturnType<typeof authMeRetrieve>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMeRetrieve>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthMeRetrieveQueryOptions(options);
 
-  const queryOptions = getAuthMeRetrieveQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * Only first name, last name and email can be changed.
  * @summary Update my profile
  */
 export type authMePartialUpdateResponse200 = {
-  data: User
-  status: 200
-}
-    
-export type authMePartialUpdateResponseSuccess = (authMePartialUpdateResponse200) & {
+  data: User;
+  status: 200;
+};
+
+export type authMePartialUpdateResponseSuccess = authMePartialUpdateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authMePartialUpdateResponse = (authMePartialUpdateResponseSuccess)
+export type authMePartialUpdateResponse = authMePartialUpdateResponseSuccess;
 
 export const getAuthMePartialUpdateUrl = () => {
+  return `/api/v1/auth/me/`;
+};
 
-
-  
-
-  return `/api/v1/auth/me/`
-}
-
-export const authMePartialUpdate = async (patchedProfileUpdateRequest: PatchedProfileUpdateRequest, options?: RequestInit): Promise<authMePartialUpdateResponse> => {
-  
-  return customFetch<authMePartialUpdateResponse>(getAuthMePartialUpdateUrl(),
-  {      
+export const authMePartialUpdate = async (
+  patchedProfileUpdateRequest: PatchedProfileUpdateRequest,
+  options?: RequestInit,
+): Promise<authMePartialUpdateResponse> => {
+  return customFetch<authMePartialUpdateResponse>(getAuthMePartialUpdateUrl(), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      patchedProfileUpdateRequest,)
-  }
-);}
+    body: JSON.stringify(patchedProfileUpdateRequest),
+  });
+};
 
+export const getAuthMePartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authMePartialUpdate>>,
+    TError,
+    { data: PatchedProfileUpdateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authMePartialUpdate>>,
+  TError,
+  { data: PatchedProfileUpdateRequest },
+  TContext
+> => {
+  const mutationKey = ['authMePartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authMePartialUpdate>>,
+    { data: PatchedProfileUpdateRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authMePartialUpdate(data, requestOptions);
+  };
 
-export const getAuthMePartialUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authMePartialUpdate>>, TError,{data: PatchedProfileUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authMePartialUpdate>>, TError,{data: PatchedProfileUpdateRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authMePartialUpdate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthMePartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authMePartialUpdate>>
+>;
+export type AuthMePartialUpdateMutationBody = PatchedProfileUpdateRequest;
+export type AuthMePartialUpdateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authMePartialUpdate>>, {data: PatchedProfileUpdateRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authMePartialUpdate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthMePartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof authMePartialUpdate>>>
-    export type AuthMePartialUpdateMutationBody = PatchedProfileUpdateRequest
-    export type AuthMePartialUpdateMutationError = unknown
-
-    /**
+/**
  * @summary Update my profile
  */
-export const useAuthMePartialUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authMePartialUpdate>>, TError,{data: PatchedProfileUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authMePartialUpdate>>,
-        TError,
-        {data: PatchedProfileUpdateRequest},
-        TContext
-      > => {
+export const useAuthMePartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authMePartialUpdate>>,
+      TError,
+      { data: PatchedProfileUpdateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authMePartialUpdate>>,
+  TError,
+  { data: PatchedProfileUpdateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthMePartialUpdateMutationOptions(options);
 
-      const mutationOptions = getAuthMePartialUpdateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Signs the user out of every device and returns fresh tokens for this one.
  * @summary Change my password
  */
 export type authPasswordChangeCreateResponse200 = {
-  data: SessionResponse
-  status: 200
-}
-    
-export type authPasswordChangeCreateResponseSuccess = (authPasswordChangeCreateResponse200) & {
+  data: SessionResponse;
+  status: 200;
+};
+
+export type authPasswordChangeCreateResponseSuccess = authPasswordChangeCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authPasswordChangeCreateResponse = (authPasswordChangeCreateResponseSuccess)
+export type authPasswordChangeCreateResponse = authPasswordChangeCreateResponseSuccess;
 
 export const getAuthPasswordChangeCreateUrl = () => {
+  return `/api/v1/auth/password/change/`;
+};
 
-
-  
-
-  return `/api/v1/auth/password/change/`
-}
-
-export const authPasswordChangeCreate = async (changePasswordRequest: ChangePasswordRequest, options?: RequestInit): Promise<authPasswordChangeCreateResponse> => {
-  
-  return customFetch<authPasswordChangeCreateResponse>(getAuthPasswordChangeCreateUrl(),
-  {      
+export const authPasswordChangeCreate = async (
+  changePasswordRequest: ChangePasswordRequest,
+  options?: RequestInit,
+): Promise<authPasswordChangeCreateResponse> => {
+  return customFetch<authPasswordChangeCreateResponse>(getAuthPasswordChangeCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      changePasswordRequest,)
-  }
-);}
+    body: JSON.stringify(changePasswordRequest),
+  });
+};
 
+export const getAuthPasswordChangeCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authPasswordChangeCreate>>,
+    TError,
+    { data: ChangePasswordRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authPasswordChangeCreate>>,
+  TError,
+  { data: ChangePasswordRequest },
+  TContext
+> => {
+  const mutationKey = ['authPasswordChangeCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authPasswordChangeCreate>>,
+    { data: ChangePasswordRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authPasswordChangeCreate(data, requestOptions);
+  };
 
-export const getAuthPasswordChangeCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordChangeCreate>>, TError,{data: ChangePasswordRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authPasswordChangeCreate>>, TError,{data: ChangePasswordRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authPasswordChangeCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthPasswordChangeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authPasswordChangeCreate>>
+>;
+export type AuthPasswordChangeCreateMutationBody = ChangePasswordRequest;
+export type AuthPasswordChangeCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authPasswordChangeCreate>>, {data: ChangePasswordRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authPasswordChangeCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthPasswordChangeCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authPasswordChangeCreate>>>
-    export type AuthPasswordChangeCreateMutationBody = ChangePasswordRequest
-    export type AuthPasswordChangeCreateMutationError = unknown
-
-    /**
+/**
  * @summary Change my password
  */
-export const useAuthPasswordChangeCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordChangeCreate>>, TError,{data: ChangePasswordRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authPasswordChangeCreate>>,
-        TError,
-        {data: ChangePasswordRequest},
-        TContext
-      > => {
+export const useAuthPasswordChangeCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authPasswordChangeCreate>>,
+      TError,
+      { data: ChangePasswordRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authPasswordChangeCreate>>,
+  TError,
+  { data: ChangePasswordRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthPasswordChangeCreateMutationOptions(options);
 
-      const mutationOptions = getAuthPasswordChangeCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Endpoints that do not need a login.
 
@@ -1566,86 +1738,98 @@ to login/register, the request must still work instead of failing with a token e
  * @summary Reset a password
  */
 export type authPasswordResetCreateResponse200 = {
-  data: DetailResponse
-  status: 200
-}
-    
-export type authPasswordResetCreateResponseSuccess = (authPasswordResetCreateResponse200) & {
+  data: DetailResponse;
+  status: 200;
+};
+
+export type authPasswordResetCreateResponseSuccess = authPasswordResetCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authPasswordResetCreateResponse = (authPasswordResetCreateResponseSuccess)
+export type authPasswordResetCreateResponse = authPasswordResetCreateResponseSuccess;
 
 export const getAuthPasswordResetCreateUrl = () => {
+  return `/api/v1/auth/password/reset/`;
+};
 
-
-  
-
-  return `/api/v1/auth/password/reset/`
-}
-
-export const authPasswordResetCreate = async (passwordResetRequest: PasswordResetRequest, options?: RequestInit): Promise<authPasswordResetCreateResponse> => {
-  
-  return customFetch<authPasswordResetCreateResponse>(getAuthPasswordResetCreateUrl(),
-  {      
+export const authPasswordResetCreate = async (
+  passwordResetRequest: PasswordResetRequest,
+  options?: RequestInit,
+): Promise<authPasswordResetCreateResponse> => {
+  return customFetch<authPasswordResetCreateResponse>(getAuthPasswordResetCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      passwordResetRequest,)
-  }
-);}
+    body: JSON.stringify(passwordResetRequest),
+  });
+};
 
+export const getAuthPasswordResetCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authPasswordResetCreate>>,
+    TError,
+    { data: PasswordResetRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authPasswordResetCreate>>,
+  TError,
+  { data: PasswordResetRequest },
+  TContext
+> => {
+  const mutationKey = ['authPasswordResetCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authPasswordResetCreate>>,
+    { data: PasswordResetRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authPasswordResetCreate(data, requestOptions);
+  };
 
-export const getAuthPasswordResetCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetCreate>>, TError,{data: PasswordResetRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetCreate>>, TError,{data: PasswordResetRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authPasswordResetCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthPasswordResetCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authPasswordResetCreate>>
+>;
+export type AuthPasswordResetCreateMutationBody = PasswordResetRequest;
+export type AuthPasswordResetCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authPasswordResetCreate>>, {data: PasswordResetRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authPasswordResetCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthPasswordResetCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authPasswordResetCreate>>>
-    export type AuthPasswordResetCreateMutationBody = PasswordResetRequest
-    export type AuthPasswordResetCreateMutationError = unknown
-
-    /**
+/**
  * @summary Reset a password
  */
-export const useAuthPasswordResetCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetCreate>>, TError,{data: PasswordResetRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authPasswordResetCreate>>,
-        TError,
-        {data: PasswordResetRequest},
-        TContext
-      > => {
+export const useAuthPasswordResetCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authPasswordResetCreate>>,
+      TError,
+      { data: PasswordResetRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authPasswordResetCreate>>,
+  TError,
+  { data: PasswordResetRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthPasswordResetCreateMutationOptions(options);
 
-      const mutationOptions = getAuthPasswordResetCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Endpoints that do not need a login.
 
@@ -1654,171 +1838,1013 @@ to login/register, the request must still work instead of failing with a token e
  * @summary Request a password reset email
  */
 export type authPasswordResetRequestCreateResponse200 = {
-  data: DetailResponse
-  status: 200
-}
-    
-export type authPasswordResetRequestCreateResponseSuccess = (authPasswordResetRequestCreateResponse200) & {
-  headers: Headers;
+  data: DetailResponse;
+  status: 200;
 };
-;
 
-export type authPasswordResetRequestCreateResponse = (authPasswordResetRequestCreateResponseSuccess)
+export type authPasswordResetRequestCreateResponseSuccess =
+  authPasswordResetRequestCreateResponse200 & {
+    headers: Headers;
+  };
+export type authPasswordResetRequestCreateResponse = authPasswordResetRequestCreateResponseSuccess;
 
 export const getAuthPasswordResetRequestCreateUrl = () => {
+  return `/api/v1/auth/password/reset/request/`;
+};
 
+export const authPasswordResetRequestCreate = async (
+  passwordResetRequestRequest: PasswordResetRequestRequest,
+  options?: RequestInit,
+): Promise<authPasswordResetRequestCreateResponse> => {
+  return customFetch<authPasswordResetRequestCreateResponse>(
+    getAuthPasswordResetRequestCreateUrl(),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(passwordResetRequestRequest),
+    },
+  );
+};
 
-  
+export const getAuthPasswordResetRequestCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
+    TError,
+    { data: PasswordResetRequestRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
+  TError,
+  { data: PasswordResetRequestRequest },
+  TContext
+> => {
+  const mutationKey = ['authPasswordResetRequestCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-  return `/api/v1/auth/password/reset/request/`
-}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
+    { data: PasswordResetRequestRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
-export const authPasswordResetRequestCreate = async (passwordResetRequestRequest: PasswordResetRequestRequest, options?: RequestInit): Promise<authPasswordResetRequestCreateResponse> => {
-  
-  return customFetch<authPasswordResetRequestCreateResponse>(getAuthPasswordResetRequestCreateUrl(),
-  {      
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      passwordResetRequestRequest,)
-  }
-);}
+    return authPasswordResetRequestCreate(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type AuthPasswordResetRequestCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authPasswordResetRequestCreate>>
+>;
+export type AuthPasswordResetRequestCreateMutationBody = PasswordResetRequestRequest;
+export type AuthPasswordResetRequestCreateMutationError = unknown;
 
-
-export const getAuthPasswordResetRequestCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetRequestCreate>>, TError,{data: PasswordResetRequestRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetRequestCreate>>, TError,{data: PasswordResetRequestRequest}, TContext> => {
-
-const mutationKey = ['authPasswordResetRequestCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authPasswordResetRequestCreate>>, {data: PasswordResetRequestRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authPasswordResetRequestCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthPasswordResetRequestCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authPasswordResetRequestCreate>>>
-    export type AuthPasswordResetRequestCreateMutationBody = PasswordResetRequestRequest
-    export type AuthPasswordResetRequestCreateMutationError = unknown
-
-    /**
+/**
  * @summary Request a password reset email
  */
-export const useAuthPasswordResetRequestCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPasswordResetRequestCreate>>, TError,{data: PasswordResetRequestRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
-        TError,
-        {data: PasswordResetRequestRequest},
-        TContext
-      > => {
+export const useAuthPasswordResetRequestCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
+      TError,
+      { data: PasswordResetRequestRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authPasswordResetRequestCreate>>,
+  TError,
+  { data: PasswordResetRequestRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthPasswordResetRequestCreateMutationOptions(options);
 
-      const mutationOptions = getAuthPasswordResetRequestCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+/**
+ * @summary List permissions and their availability
+ */
+export type authPermissionsListResponse200 = {
+  data: PermissionCatalogItem[];
+  status: 200;
+};
+
+export type authPermissionsListResponseSuccess = authPermissionsListResponse200 & {
+  headers: Headers;
+};
+export type authPermissionsListResponse = authPermissionsListResponseSuccess;
+
+export const getAuthPermissionsListUrl = () => {
+  return `/api/v1/auth/permissions/`;
+};
+
+export const authPermissionsList = async (
+  options?: RequestInit,
+): Promise<authPermissionsListResponse> => {
+  return customFetch<authPermissionsListResponse>(getAuthPermissionsListUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAuthPermissionsListQueryKey = () => {
+  return [`/api/v1/auth/permissions/`] as const;
+};
+
+export const getAuthPermissionsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authPermissionsList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authPermissionsList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthPermissionsListQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authPermissionsList>>> = ({ signal }) =>
+    authPermissionsList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authPermissionsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthPermissionsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authPermissionsList>>
+>;
+export type AuthPermissionsListQueryError = unknown;
+
+export function useAuthPermissionsList<
+  TData = Awaited<ReturnType<typeof authPermissionsList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authPermissionsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authPermissionsList>>,
+          TError,
+          Awaited<ReturnType<typeof authPermissionsList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthPermissionsList<
+  TData = Awaited<ReturnType<typeof authPermissionsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authPermissionsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authPermissionsList>>,
+          TError,
+          Awaited<ReturnType<typeof authPermissionsList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthPermissionsList<
+  TData = Awaited<ReturnType<typeof authPermissionsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authPermissionsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List permissions and their availability
+ */
+
+export function useAuthPermissionsList<
+  TData = Awaited<ReturnType<typeof authPermissionsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authPermissionsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthPermissionsListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
 /**
  * Creates a user account and sends an email verification link.
  * @summary Create a user account
  */
 export type authRegisterCreateResponse201 = {
-  data: RegistrationResponse
-  status: 201
-}
-    
-export type authRegisterCreateResponseSuccess = (authRegisterCreateResponse201) & {
+  data: RegistrationResponse;
+  status: 201;
+};
+
+export type authRegisterCreateResponseSuccess = authRegisterCreateResponse201 & {
   headers: Headers;
 };
-;
-
-export type authRegisterCreateResponse = (authRegisterCreateResponseSuccess)
+export type authRegisterCreateResponse = authRegisterCreateResponseSuccess;
 
 export const getAuthRegisterCreateUrl = () => {
+  return `/api/v1/auth/register/`;
+};
 
-
-  
-
-  return `/api/v1/auth/register/`
-}
-
-export const authRegisterCreate = async (registerRequest: RegisterRequest, options?: RequestInit): Promise<authRegisterCreateResponse> => {
-  
-  return customFetch<authRegisterCreateResponse>(getAuthRegisterCreateUrl(),
-  {      
+export const authRegisterCreate = async (
+  registerRequest: RegisterRequest,
+  options?: RequestInit,
+): Promise<authRegisterCreateResponse> => {
+  return customFetch<authRegisterCreateResponse>(getAuthRegisterCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      registerRequest,)
-  }
-);}
+    body: JSON.stringify(registerRequest),
+  });
+};
 
+export const getAuthRegisterCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authRegisterCreate>>,
+    TError,
+    { data: RegisterRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authRegisterCreate>>,
+  TError,
+  { data: RegisterRequest },
+  TContext
+> => {
+  const mutationKey = ['authRegisterCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authRegisterCreate>>,
+    { data: RegisterRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authRegisterCreate(data, requestOptions);
+  };
 
-export const getAuthRegisterCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRegisterCreate>>, TError,{data: RegisterRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authRegisterCreate>>, TError,{data: RegisterRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authRegisterCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthRegisterCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authRegisterCreate>>
+>;
+export type AuthRegisterCreateMutationBody = RegisterRequest;
+export type AuthRegisterCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authRegisterCreate>>, {data: RegisterRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authRegisterCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthRegisterCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authRegisterCreate>>>
-    export type AuthRegisterCreateMutationBody = RegisterRequest
-    export type AuthRegisterCreateMutationError = unknown
-
-    /**
+/**
  * @summary Create a user account
  */
-export const useAuthRegisterCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRegisterCreate>>, TError,{data: RegisterRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authRegisterCreate>>,
-        TError,
-        {data: RegisterRequest},
-        TContext
-      > => {
+export const useAuthRegisterCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authRegisterCreate>>,
+      TError,
+      { data: RegisterRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authRegisterCreate>>,
+  TError,
+  { data: RegisterRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthRegisterCreateMutationOptions(options);
 
-      const mutationOptions = getAuthRegisterCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+/**
+ * @summary List recent role assignment changes
+ */
+export type authRoleAssignmentsHistoryListResponse200 = {
+  data: RoleAssignmentHistory[];
+  status: 200;
+};
+
+export type authRoleAssignmentsHistoryListResponseSuccess =
+  authRoleAssignmentsHistoryListResponse200 & {
+    headers: Headers;
+  };
+export type authRoleAssignmentsHistoryListResponse = authRoleAssignmentsHistoryListResponseSuccess;
+
+export const getAuthRoleAssignmentsHistoryListUrl = () => {
+  return `/api/v1/auth/role-assignments/history/`;
+};
+
+export const authRoleAssignmentsHistoryList = async (
+  options?: RequestInit,
+): Promise<authRoleAssignmentsHistoryListResponse> => {
+  return customFetch<authRoleAssignmentsHistoryListResponse>(
+    getAuthRoleAssignmentsHistoryListUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getAuthRoleAssignmentsHistoryListQueryKey = () => {
+  return [`/api/v1/auth/role-assignments/history/`] as const;
+};
+
+export const getAuthRoleAssignmentsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthRoleAssignmentsHistoryListQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>> = ({
+    signal,
+  }) => authRoleAssignmentsHistoryList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthRoleAssignmentsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>
+>;
+export type AuthRoleAssignmentsHistoryListQueryError = unknown;
+
+export function useAuthRoleAssignmentsHistoryList<
+  TData = Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRoleAssignmentsHistoryList<
+  TData = Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRoleAssignmentsHistoryList<
+  TData = Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List recent role assignment changes
+ */
+
+export function useAuthRoleAssignmentsHistoryList<
+  TData = Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authRoleAssignmentsHistoryList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthRoleAssignmentsHistoryListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary List account roles and assignable permissions
+ */
+export type authRolesListResponse200 = {
+  data: RoleCatalogResponse;
+  status: 200;
+};
+
+export type authRolesListResponseSuccess = authRolesListResponse200 & {
+  headers: Headers;
+};
+export type authRolesListResponse = authRolesListResponseSuccess;
+
+export const getAuthRolesListUrl = () => {
+  return `/api/v1/auth/roles/`;
+};
+
+export const authRolesList = async (options?: RequestInit): Promise<authRolesListResponse> => {
+  return customFetch<authRolesListResponse>(getAuthRolesListUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAuthRolesListQueryKey = () => {
+  return [`/api/v1/auth/roles/`] as const;
+};
+
+export const getAuthRolesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authRolesList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRolesList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthRolesListQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authRolesList>>> = ({ signal }) =>
+    authRolesList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authRolesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthRolesListQueryResult = NonNullable<Awaited<ReturnType<typeof authRolesList>>>;
+export type AuthRolesListQueryError = unknown;
+
+export function useAuthRolesList<
+  TData = Awaited<ReturnType<typeof authRolesList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRolesList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRolesList>>,
+          TError,
+          Awaited<ReturnType<typeof authRolesList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRolesList<
+  TData = Awaited<ReturnType<typeof authRolesList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRolesList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRolesList>>,
+          TError,
+          Awaited<ReturnType<typeof authRolesList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRolesList<
+  TData = Awaited<ReturnType<typeof authRolesList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRolesList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List account roles and assignable permissions
+ */
+
+export function useAuthRolesList<
+  TData = Awaited<ReturnType<typeof authRolesList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRolesList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthRolesListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Create a custom account role
+ */
+export type authRolesCreateResponse201 = {
+  data: CustomAccountRole;
+  status: 201;
+};
+
+export type authRolesCreateResponseSuccess = authRolesCreateResponse201 & {
+  headers: Headers;
+};
+export type authRolesCreateResponse = authRolesCreateResponseSuccess;
+
+export const getAuthRolesCreateUrl = () => {
+  return `/api/v1/auth/roles/`;
+};
+
+export const authRolesCreate = async (
+  customAccountRoleCreateRequest: CustomAccountRoleCreateRequest,
+  options?: RequestInit,
+): Promise<authRolesCreateResponse> => {
+  return customFetch<authRolesCreateResponse>(getAuthRolesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(customAccountRoleCreateRequest),
+  });
+};
+
+export const getAuthRolesCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authRolesCreate>>,
+    TError,
+    { data: CustomAccountRoleCreateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authRolesCreate>>,
+  TError,
+  { data: CustomAccountRoleCreateRequest },
+  TContext
+> => {
+  const mutationKey = ['authRolesCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authRolesCreate>>,
+    { data: CustomAccountRoleCreateRequest }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authRolesCreate(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthRolesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authRolesCreate>>
+>;
+export type AuthRolesCreateMutationBody = CustomAccountRoleCreateRequest;
+export type AuthRolesCreateMutationError = unknown;
+
+/**
+ * @summary Create a custom account role
+ */
+export const useAuthRolesCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authRolesCreate>>,
+      TError,
+      { data: CustomAccountRoleCreateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authRolesCreate>>,
+  TError,
+  { data: CustomAccountRoleCreateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthRolesCreateMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Retrieve a role definition
+ */
+export type authRoleDetailResponse200 = {
+  data: CustomAccountRole;
+  status: 200;
+};
+
+export type authRoleDetailResponseSuccess = authRoleDetailResponse200 & {
+  headers: Headers;
+};
+export type authRoleDetailResponse = authRoleDetailResponseSuccess;
+
+export const getAuthRoleDetailUrl = (id: string) => {
+  return `/api/v1/auth/roles/${id}/`;
+};
+
+export const authRoleDetail = async (
+  id: string,
+  options?: RequestInit,
+): Promise<authRoleDetailResponse> => {
+  return customFetch<authRoleDetailResponse>(getAuthRoleDetailUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAuthRoleDetailQueryKey = (id?: string) => {
+  return [`/api/v1/auth/roles/${id}/`] as const;
+};
+
+export const getAuthRoleDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof authRoleDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRoleDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthRoleDetailQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authRoleDetail>>> = ({ signal }) =>
+    authRoleDetail(id, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, enabled: !!id, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authRoleDetail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthRoleDetailQueryResult = NonNullable<Awaited<ReturnType<typeof authRoleDetail>>>;
+export type AuthRoleDetailQueryError = unknown;
+
+export function useAuthRoleDetail<
+  TData = Awaited<ReturnType<typeof authRoleDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRoleDetail>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRoleDetail>>,
+          TError,
+          Awaited<ReturnType<typeof authRoleDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRoleDetail<
+  TData = Awaited<ReturnType<typeof authRoleDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRoleDetail>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authRoleDetail>>,
+          TError,
+          Awaited<ReturnType<typeof authRoleDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthRoleDetail<
+  TData = Awaited<ReturnType<typeof authRoleDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRoleDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Retrieve a role definition
+ */
+
+export function useAuthRoleDetail<
+  TData = Awaited<ReturnType<typeof authRoleDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authRoleDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthRoleDetailQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Update a custom role
+ */
+export type authRolesPartialUpdateResponse200 = {
+  data: CustomAccountRole;
+  status: 200;
+};
+
+export type authRolesPartialUpdateResponseSuccess = authRolesPartialUpdateResponse200 & {
+  headers: Headers;
+};
+export type authRolesPartialUpdateResponse = authRolesPartialUpdateResponseSuccess;
+
+export const getAuthRolesPartialUpdateUrl = (id: string) => {
+  return `/api/v1/auth/roles/${id}/`;
+};
+
+export const authRolesPartialUpdate = async (
+  id: string,
+  patchedCustomAccountRoleUpdateRequest: PatchedCustomAccountRoleUpdateRequest,
+  options?: RequestInit,
+): Promise<authRolesPartialUpdateResponse> => {
+  return customFetch<authRolesPartialUpdateResponse>(getAuthRolesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(patchedCustomAccountRoleUpdateRequest),
+  });
+};
+
+export const getAuthRolesPartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authRolesPartialUpdate>>,
+    TError,
+    { id: string; data: PatchedCustomAccountRoleUpdateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authRolesPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedCustomAccountRoleUpdateRequest },
+  TContext
+> => {
+  const mutationKey = ['authRolesPartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authRolesPartialUpdate>>,
+    { id: string; data: PatchedCustomAccountRoleUpdateRequest }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return authRolesPartialUpdate(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthRolesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authRolesPartialUpdate>>
+>;
+export type AuthRolesPartialUpdateMutationBody = PatchedCustomAccountRoleUpdateRequest;
+export type AuthRolesPartialUpdateMutationError = unknown;
+
+/**
+ * @summary Update a custom role
+ */
+export const useAuthRolesPartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authRolesPartialUpdate>>,
+      TError,
+      { id: string; data: PatchedCustomAccountRoleUpdateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authRolesPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedCustomAccountRoleUpdateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthRolesPartialUpdateMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Delete an unassigned custom role
+ */
+export type authRolesDestroyResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type authRolesDestroyResponseSuccess = authRolesDestroyResponse204 & {
+  headers: Headers;
+};
+export type authRolesDestroyResponse = authRolesDestroyResponseSuccess;
+
+export const getAuthRolesDestroyUrl = (id: string) => {
+  return `/api/v1/auth/roles/${id}/`;
+};
+
+export const authRolesDestroy = async (
+  id: string,
+  options?: RequestInit,
+): Promise<authRolesDestroyResponse> => {
+  return customFetch<authRolesDestroyResponse>(getAuthRolesDestroyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getAuthRolesDestroyMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authRolesDestroy>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authRolesDestroy>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['authRolesDestroy'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authRolesDestroy>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return authRolesDestroy(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthRolesDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authRolesDestroy>>
+>;
+
+export type AuthRolesDestroyMutationError = unknown;
+
+/**
+ * @summary Delete an unassigned custom role
+ */
+export const useAuthRolesDestroy = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authRolesDestroy>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authRolesDestroy>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationOptions = getAuthRolesDestroyMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
 /**
  * Endpoints that do not need a login.
 
@@ -1827,731 +2853,1179 @@ to login/register, the request must still work instead of failing with a token e
  * @summary Log in with email and password
  */
 export type authSuperAdminLoginCreateResponse200 = {
-  data: AuthResponse
-  status: 200
-}
-    
-export type authSuperAdminLoginCreateResponseSuccess = (authSuperAdminLoginCreateResponse200) & {
+  data: AuthResponse;
+  status: 200;
+};
+
+export type authSuperAdminLoginCreateResponseSuccess = authSuperAdminLoginCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authSuperAdminLoginCreateResponse = (authSuperAdminLoginCreateResponseSuccess)
+export type authSuperAdminLoginCreateResponse = authSuperAdminLoginCreateResponseSuccess;
 
 export const getAuthSuperAdminLoginCreateUrl = () => {
+  return `/api/v1/auth/super-admin/login/`;
+};
 
-
-  
-
-  return `/api/v1/auth/super-admin/login/`
-}
-
-export const authSuperAdminLoginCreate = async (loginRequest: LoginRequest, options?: RequestInit): Promise<authSuperAdminLoginCreateResponse> => {
-  
-  return customFetch<authSuperAdminLoginCreateResponse>(getAuthSuperAdminLoginCreateUrl(),
-  {      
+export const authSuperAdminLoginCreate = async (
+  loginRequest: LoginRequest,
+  options?: RequestInit,
+): Promise<authSuperAdminLoginCreateResponse> => {
+  return customFetch<authSuperAdminLoginCreateResponse>(getAuthSuperAdminLoginCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      loginRequest,)
-  }
-);}
+    body: JSON.stringify(loginRequest),
+  });
+};
 
+export const getAuthSuperAdminLoginCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
+    TError,
+    { data: LoginRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationKey = ['authSuperAdminLoginCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
+    { data: LoginRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authSuperAdminLoginCreate(data, requestOptions);
+  };
 
-export const getAuthSuperAdminLoginCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminLoginCreate>>, TError,{data: LoginRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authSuperAdminLoginCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthSuperAdminLoginCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authSuperAdminLoginCreate>>
+>;
+export type AuthSuperAdminLoginCreateMutationBody = LoginRequest;
+export type AuthSuperAdminLoginCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authSuperAdminLoginCreate>>, {data: LoginRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authSuperAdminLoginCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthSuperAdminLoginCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authSuperAdminLoginCreate>>>
-    export type AuthSuperAdminLoginCreateMutationBody = LoginRequest
-    export type AuthSuperAdminLoginCreateMutationError = unknown
-
-    /**
+/**
  * @summary Log in with email and password
  */
-export const useAuthSuperAdminLoginCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminLoginCreate>>, TError,{data: LoginRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
-        TError,
-        {data: LoginRequest},
-        TContext
-      > => {
+export const useAuthSuperAdminLoginCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
+      TError,
+      { data: LoginRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authSuperAdminLoginCreate>>,
+  TError,
+  { data: LoginRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthSuperAdminLoginCreateMutationOptions(options);
 
-      const mutationOptions = getAuthSuperAdminLoginCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary List Super Admin accounts
  */
 export type authSuperAdminsListResponse200 = {
-  data: User[]
-  status: 200
-}
-    
-export type authSuperAdminsListResponseSuccess = (authSuperAdminsListResponse200) & {
+  data: User[];
+  status: 200;
+};
+
+export type authSuperAdminsListResponseSuccess = authSuperAdminsListResponse200 & {
   headers: Headers;
 };
-;
-
-export type authSuperAdminsListResponse = (authSuperAdminsListResponseSuccess)
+export type authSuperAdminsListResponse = authSuperAdminsListResponseSuccess;
 
 export const getAuthSuperAdminsListUrl = () => {
+  return `/api/v1/auth/super-admins/`;
+};
 
-
-  
-
-  return `/api/v1/auth/super-admins/`
-}
-
-export const authSuperAdminsList = async ( options?: RequestInit): Promise<authSuperAdminsListResponse> => {
-  
-  return customFetch<authSuperAdminsListResponse>(getAuthSuperAdminsListUrl(),
-  {      
+export const authSuperAdminsList = async (
+  options?: RequestInit,
+): Promise<authSuperAdminsListResponse> => {
+  return customFetch<authSuperAdminsListResponse>(getAuthSuperAdminsListUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthSuperAdminsListQueryKey = () => {
-    return [
-    `/api/v1/auth/super-admins/`
-    ] as const;
-    }
+  return [`/api/v1/auth/super-admins/`] as const;
+};
 
-    
-export const getAuthSuperAdminsListQueryOptions = <TData = Awaited<ReturnType<typeof authSuperAdminsList>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthSuperAdminsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authSuperAdminsList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthSuperAdminsListQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthSuperAdminsListQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authSuperAdminsList>>> = ({ signal }) =>
+    authSuperAdminsList({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authSuperAdminsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authSuperAdminsList>>> = ({ signal }) => authSuperAdminsList({ signal, ...requestOptions });
+export type AuthSuperAdminsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authSuperAdminsList>>
+>;
+export type AuthSuperAdminsListQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthSuperAdminsListQueryResult = NonNullable<Awaited<ReturnType<typeof authSuperAdminsList>>>
-export type AuthSuperAdminsListQueryError = unknown
-
-
-export function useAuthSuperAdminsList<TData = Awaited<ReturnType<typeof authSuperAdminsList>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>> & Pick<
+export function useAuthSuperAdminsList<
+  TData = Awaited<ReturnType<typeof authSuperAdminsList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authSuperAdminsList>>,
           TError,
           Awaited<ReturnType<typeof authSuperAdminsList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthSuperAdminsList<TData = Awaited<ReturnType<typeof authSuperAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthSuperAdminsList<
+  TData = Awaited<ReturnType<typeof authSuperAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authSuperAdminsList>>,
           TError,
           Awaited<ReturnType<typeof authSuperAdminsList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthSuperAdminsList<TData = Awaited<ReturnType<typeof authSuperAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthSuperAdminsList<
+  TData = Awaited<ReturnType<typeof authSuperAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary List Super Admin accounts
  */
 
-export function useAuthSuperAdminsList<TData = Awaited<ReturnType<typeof authSuperAdminsList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthSuperAdminsList<
+  TData = Awaited<ReturnType<typeof authSuperAdminsList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authSuperAdminsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthSuperAdminsListQueryOptions(options);
 
-  const queryOptions = getAuthSuperAdminsListQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * @summary Create a Super Admin account
  */
 export type authSuperAdminsCreateResponse201 = {
-  data: User
-  status: 201
-}
-    
-export type authSuperAdminsCreateResponseSuccess = (authSuperAdminsCreateResponse201) & {
+  data: User;
+  status: 201;
+};
+
+export type authSuperAdminsCreateResponseSuccess = authSuperAdminsCreateResponse201 & {
   headers: Headers;
 };
-;
-
-export type authSuperAdminsCreateResponse = (authSuperAdminsCreateResponseSuccess)
+export type authSuperAdminsCreateResponse = authSuperAdminsCreateResponseSuccess;
 
 export const getAuthSuperAdminsCreateUrl = () => {
+  return `/api/v1/auth/super-admins/`;
+};
 
-
-  
-
-  return `/api/v1/auth/super-admins/`
-}
-
-export const authSuperAdminsCreate = async (adminCreateRequest: AdminCreateRequest, options?: RequestInit): Promise<authSuperAdminsCreateResponse> => {
-  
-  return customFetch<authSuperAdminsCreateResponse>(getAuthSuperAdminsCreateUrl(),
-  {      
+export const authSuperAdminsCreate = async (
+  adminCreateRequest: AdminCreateRequest,
+  options?: RequestInit,
+): Promise<authSuperAdminsCreateResponse> => {
+  return customFetch<authSuperAdminsCreateResponse>(getAuthSuperAdminsCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      adminCreateRequest,)
-  }
-);}
+    body: JSON.stringify(adminCreateRequest),
+  });
+};
 
+export const getAuthSuperAdminsCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authSuperAdminsCreate>>,
+    TError,
+    { data: AdminCreateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authSuperAdminsCreate>>,
+  TError,
+  { data: AdminCreateRequest },
+  TContext
+> => {
+  const mutationKey = ['authSuperAdminsCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authSuperAdminsCreate>>,
+    { data: AdminCreateRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authSuperAdminsCreate(data, requestOptions);
+  };
 
-export const getAuthSuperAdminsCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authSuperAdminsCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthSuperAdminsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authSuperAdminsCreate>>
+>;
+export type AuthSuperAdminsCreateMutationBody = AdminCreateRequest;
+export type AuthSuperAdminsCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authSuperAdminsCreate>>, {data: AdminCreateRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authSuperAdminsCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthSuperAdminsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authSuperAdminsCreate>>>
-    export type AuthSuperAdminsCreateMutationBody = AdminCreateRequest
-    export type AuthSuperAdminsCreateMutationError = unknown
-
-    /**
+/**
  * @summary Create a Super Admin account
  */
-export const useAuthSuperAdminsCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authSuperAdminsCreate>>, TError,{data: AdminCreateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authSuperAdminsCreate>>,
-        TError,
-        {data: AdminCreateRequest},
-        TContext
-      > => {
+export const useAuthSuperAdminsCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authSuperAdminsCreate>>,
+      TError,
+      { data: AdminCreateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authSuperAdminsCreate>>,
+  TError,
+  { data: AdminCreateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthSuperAdminsCreateMutationOptions(options);
 
-      const mutationOptions = getAuthSuperAdminsCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Browser clients refresh through the HttpOnly cookie; native clients use the refresh token body.
  * @summary Refresh the current session
  */
 export type authTokenRefreshCreateResponse200 = {
-  data: SessionResponse
-  status: 200
-}
-    
-export type authTokenRefreshCreateResponseSuccess = (authTokenRefreshCreateResponse200) & {
+  data: SessionResponse;
+  status: 200;
+};
+
+export type authTokenRefreshCreateResponseSuccess = authTokenRefreshCreateResponse200 & {
   headers: Headers;
 };
-;
-
-export type authTokenRefreshCreateResponse = (authTokenRefreshCreateResponseSuccess)
+export type authTokenRefreshCreateResponse = authTokenRefreshCreateResponseSuccess;
 
 export const getAuthTokenRefreshCreateUrl = () => {
+  return `/api/v1/auth/token/refresh/`;
+};
 
-
-  
-
-  return `/api/v1/auth/token/refresh/`
-}
-
-export const authTokenRefreshCreate = async (refreshRequestRequest: RefreshRequestRequest, options?: RequestInit): Promise<authTokenRefreshCreateResponse> => {
-  
-  return customFetch<authTokenRefreshCreateResponse>(getAuthTokenRefreshCreateUrl(),
-  {      
+export const authTokenRefreshCreate = async (
+  refreshRequestRequest: RefreshRequestRequest,
+  options?: RequestInit,
+): Promise<authTokenRefreshCreateResponse> => {
+  return customFetch<authTokenRefreshCreateResponse>(getAuthTokenRefreshCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      refreshRequestRequest,)
-  }
-);}
+    body: JSON.stringify(refreshRequestRequest),
+  });
+};
 
+export const getAuthTokenRefreshCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authTokenRefreshCreate>>,
+    TError,
+    { data: RefreshRequestRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authTokenRefreshCreate>>,
+  TError,
+  { data: RefreshRequestRequest },
+  TContext
+> => {
+  const mutationKey = ['authTokenRefreshCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authTokenRefreshCreate>>,
+    { data: RefreshRequestRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return authTokenRefreshCreate(data, requestOptions);
+  };
 
-export const getAuthTokenRefreshCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authTokenRefreshCreate>>, TError,{data: RefreshRequestRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authTokenRefreshCreate>>, TError,{data: RefreshRequestRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authTokenRefreshCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthTokenRefreshCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authTokenRefreshCreate>>
+>;
+export type AuthTokenRefreshCreateMutationBody = RefreshRequestRequest;
+export type AuthTokenRefreshCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authTokenRefreshCreate>>, {data: RefreshRequestRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authTokenRefreshCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthTokenRefreshCreateMutationResult = NonNullable<Awaited<ReturnType<typeof authTokenRefreshCreate>>>
-    export type AuthTokenRefreshCreateMutationBody = RefreshRequestRequest
-    export type AuthTokenRefreshCreateMutationError = unknown
-
-    /**
+/**
  * @summary Refresh the current session
  */
-export const useAuthTokenRefreshCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authTokenRefreshCreate>>, TError,{data: RefreshRequestRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authTokenRefreshCreate>>,
-        TError,
-        {data: RefreshRequestRequest},
-        TContext
-      > => {
+export const useAuthTokenRefreshCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authTokenRefreshCreate>>,
+      TError,
+      { data: RefreshRequestRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authTokenRefreshCreate>>,
+  TError,
+  { data: RefreshRequestRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthTokenRefreshCreateMutationOptions(options);
 
-      const mutationOptions = getAuthTokenRefreshCreateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * @summary List user accounts
  */
 export type authUsersListResponse200 = {
-  data: User[]
-  status: 200
-}
-    
-export type authUsersListResponseSuccess = (authUsersListResponse200) & {
+  data: User[];
+  status: 200;
+};
+
+export type authUsersListResponseSuccess = authUsersListResponse200 & {
   headers: Headers;
 };
-;
-
-export type authUsersListResponse = (authUsersListResponseSuccess)
+export type authUsersListResponse = authUsersListResponseSuccess;
 
 export const getAuthUsersListUrl = () => {
+  return `/api/v1/auth/users/`;
+};
 
-
-  
-
-  return `/api/v1/auth/users/`
-}
-
-export const authUsersList = async ( options?: RequestInit): Promise<authUsersListResponse> => {
-  
-  return customFetch<authUsersListResponse>(getAuthUsersListUrl(),
-  {      
+export const authUsersList = async (options?: RequestInit): Promise<authUsersListResponse> => {
+  return customFetch<authUsersListResponse>(getAuthUsersListUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getAuthUsersListQueryKey = () => {
-    return [
-    `/api/v1/auth/users/`
-    ] as const;
-    }
+  return [`/api/v1/auth/users/`] as const;
+};
 
-    
-export const getAuthUsersListQueryOptions = <TData = Awaited<ReturnType<typeof authUsersList>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+export const getAuthUsersListQueryOptions = <
+  TData = Awaited<ReturnType<typeof authUsersList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAuthUsersListQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthUsersListQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authUsersList>>> = ({ signal }) =>
+    authUsersList({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authUsersList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authUsersList>>> = ({ signal }) => authUsersList({ signal, ...requestOptions });
+export type AuthUsersListQueryResult = NonNullable<Awaited<ReturnType<typeof authUsersList>>>;
+export type AuthUsersListQueryError = unknown;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthUsersListQueryResult = NonNullable<Awaited<ReturnType<typeof authUsersList>>>
-export type AuthUsersListQueryError = unknown
-
-
-export function useAuthUsersList<TData = Awaited<ReturnType<typeof authUsersList>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>> & Pick<
+export function useAuthUsersList<
+  TData = Awaited<ReturnType<typeof authUsersList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof authUsersList>>,
           TError,
           Awaited<ReturnType<typeof authUsersList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthUsersList<TData = Awaited<ReturnType<typeof authUsersList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthUsersList<
+  TData = Awaited<ReturnType<typeof authUsersList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof authUsersList>>,
           TError,
           Awaited<ReturnType<typeof authUsersList>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthUsersList<TData = Awaited<ReturnType<typeof authUsersList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthUsersList<
+  TData = Awaited<ReturnType<typeof authUsersList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary List user accounts
  */
 
-export function useAuthUsersList<TData = Awaited<ReturnType<typeof authUsersList>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useAuthUsersList<
+  TData = Awaited<ReturnType<typeof authUsersList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authUsersList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthUsersListQueryOptions(options);
 
-  const queryOptions = getAuthUsersListQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * @summary Activate or deactivate a user account
  */
 export type authUsersPartialUpdateResponse200 = {
-  data: User
-  status: 200
-}
-    
-export type authUsersPartialUpdateResponseSuccess = (authUsersPartialUpdateResponse200) & {
+  data: User;
+  status: 200;
+};
+
+export type authUsersPartialUpdateResponseSuccess = authUsersPartialUpdateResponse200 & {
   headers: Headers;
 };
-;
+export type authUsersPartialUpdateResponse = authUsersPartialUpdateResponseSuccess;
 
-export type authUsersPartialUpdateResponse = (authUsersPartialUpdateResponseSuccess)
+export const getAuthUsersPartialUpdateUrl = (id: string) => {
+  return `/api/v1/auth/users/${id}/`;
+};
 
-export const getAuthUsersPartialUpdateUrl = (id: string,) => {
-
-
-  
-
-  return `/api/v1/auth/users/${id}/`
-}
-
-export const authUsersPartialUpdate = async (id: string,
-    patchedUserActivationRequest: PatchedUserActivationRequest, options?: RequestInit): Promise<authUsersPartialUpdateResponse> => {
-  
-  return customFetch<authUsersPartialUpdateResponse>(getAuthUsersPartialUpdateUrl(id),
-  {      
+export const authUsersPartialUpdate = async (
+  id: string,
+  patchedUserActivationRequest: PatchedUserActivationRequest,
+  options?: RequestInit,
+): Promise<authUsersPartialUpdateResponse> => {
+  return customFetch<authUsersPartialUpdateResponse>(getAuthUsersPartialUpdateUrl(id), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      patchedUserActivationRequest,)
-  }
-);}
+    body: JSON.stringify(patchedUserActivationRequest),
+  });
+};
 
+export const getAuthUsersPartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authUsersPartialUpdate>>,
+    TError,
+    { id: string; data: PatchedUserActivationRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authUsersPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedUserActivationRequest },
+  TContext
+> => {
+  const mutationKey = ['authUsersPartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authUsersPartialUpdate>>,
+    { id: string; data: PatchedUserActivationRequest }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return authUsersPartialUpdate(id, data, requestOptions);
+  };
 
-export const getAuthUsersPartialUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUsersPartialUpdate>>, TError,{id: string;data: PatchedUserActivationRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authUsersPartialUpdate>>, TError,{id: string;data: PatchedUserActivationRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authUsersPartialUpdate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthUsersPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authUsersPartialUpdate>>
+>;
+export type AuthUsersPartialUpdateMutationBody = PatchedUserActivationRequest;
+export type AuthUsersPartialUpdateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authUsersPartialUpdate>>, {id: string;data: PatchedUserActivationRequest}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  authUsersPartialUpdate(id,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthUsersPartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof authUsersPartialUpdate>>>
-    export type AuthUsersPartialUpdateMutationBody = PatchedUserActivationRequest
-    export type AuthUsersPartialUpdateMutationError = unknown
-
-    /**
+/**
  * @summary Activate or deactivate a user account
  */
-export const useAuthUsersPartialUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUsersPartialUpdate>>, TError,{id: string;data: PatchedUserActivationRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authUsersPartialUpdate>>,
-        TError,
-        {id: string;data: PatchedUserActivationRequest},
-        TContext
-      > => {
+export const useAuthUsersPartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authUsersPartialUpdate>>,
+      TError,
+      { id: string; data: PatchedUserActivationRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authUsersPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedUserActivationRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthUsersPartialUpdateMutationOptions(options);
 
-      const mutationOptions = getAuthUsersPartialUpdateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+/**
+ * @summary List roles assigned to a normal user or admin
+ */
+export type authUsersAccessRolesRetrieveResponse200 = {
+  data: User;
+  status: 200;
+};
+
+export type authUsersAccessRolesRetrieveResponseSuccess =
+  authUsersAccessRolesRetrieveResponse200 & {
+    headers: Headers;
+  };
+export type authUsersAccessRolesRetrieveResponse = authUsersAccessRolesRetrieveResponseSuccess;
+
+export const getAuthUsersAccessRolesRetrieveUrl = (id: string) => {
+  return `/api/v1/auth/users/${id}/access-roles/`;
+};
+
+export const authUsersAccessRolesRetrieve = async (
+  id: string,
+  options?: RequestInit,
+): Promise<authUsersAccessRolesRetrieveResponse> => {
+  return customFetch<authUsersAccessRolesRetrieveResponse>(getAuthUsersAccessRolesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAuthUsersAccessRolesRetrieveQueryKey = (id?: string) => {
+  return [`/api/v1/auth/users/${id}/access-roles/`] as const;
+};
+
+export const getAuthUsersAccessRolesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthUsersAccessRolesRetrieveQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>> = ({
+    signal,
+  }) => authUsersAccessRolesRetrieve(id, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, enabled: !!id, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthUsersAccessRolesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>
+>;
+export type AuthUsersAccessRolesRetrieveQueryError = unknown;
+
+export function useAuthUsersAccessRolesRetrieve<
+  TData = Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthUsersAccessRolesRetrieve<
+  TData = Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthUsersAccessRolesRetrieve<
+  TData = Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List roles assigned to a normal user or admin
+ */
+
+export function useAuthUsersAccessRolesRetrieve<
+  TData = Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof authUsersAccessRolesRetrieve>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthUsersAccessRolesRetrieveQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Assign custom roles to a normal user or admin
+ */
+export type authUsersAccessRolesPartialUpdateResponse200 = {
+  data: User;
+  status: 200;
+};
+
+export type authUsersAccessRolesPartialUpdateResponseSuccess =
+  authUsersAccessRolesPartialUpdateResponse200 & {
+    headers: Headers;
+  };
+export type authUsersAccessRolesPartialUpdateResponse =
+  authUsersAccessRolesPartialUpdateResponseSuccess;
+
+export const getAuthUsersAccessRolesPartialUpdateUrl = (id: string) => {
+  return `/api/v1/auth/users/${id}/access-roles/`;
+};
+
+export const authUsersAccessRolesPartialUpdate = async (
+  id: string,
+  patchedCustomAccountRoleAssignmentRequest: PatchedCustomAccountRoleAssignmentRequest,
+  options?: RequestInit,
+): Promise<authUsersAccessRolesPartialUpdateResponse> => {
+  return customFetch<authUsersAccessRolesPartialUpdateResponse>(
+    getAuthUsersAccessRolesPartialUpdateUrl(id),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(patchedCustomAccountRoleAssignmentRequest),
+    },
+  );
+};
+
+export const getAuthUsersAccessRolesPartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>,
+    TError,
+    { id: string; data: PatchedCustomAccountRoleAssignmentRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedCustomAccountRoleAssignmentRequest },
+  TContext
+> => {
+  const mutationKey = ['authUsersAccessRolesPartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>,
+    { id: string; data: PatchedCustomAccountRoleAssignmentRequest }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return authUsersAccessRolesPartialUpdate(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthUsersAccessRolesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>
+>;
+export type AuthUsersAccessRolesPartialUpdateMutationBody =
+  PatchedCustomAccountRoleAssignmentRequest;
+export type AuthUsersAccessRolesPartialUpdateMutationError = unknown;
+
+/**
+ * @summary Assign custom roles to a normal user or admin
+ */
+export const useAuthUsersAccessRolesPartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>,
+      TError,
+      { id: string; data: PatchedCustomAccountRoleAssignmentRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authUsersAccessRolesPartialUpdate>>,
+  TError,
+  { id: string; data: PatchedCustomAccountRoleAssignmentRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthUsersAccessRolesPartialUpdateMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Revoke one custom role from a normal user or admin
+ */
+export type authUsersAccessRolesDestroyResponse200 = {
+  data: User;
+  status: 200;
+};
+
+export type authUsersAccessRolesDestroyResponseSuccess = authUsersAccessRolesDestroyResponse200 & {
+  headers: Headers;
+};
+export type authUsersAccessRolesDestroyResponse = authUsersAccessRolesDestroyResponseSuccess;
+
+export const getAuthUsersAccessRolesDestroyUrl = (id: string, roleId: string) => {
+  return `/api/v1/auth/users/${id}/access-roles/${roleId}/`;
+};
+
+export const authUsersAccessRolesDestroy = async (
+  id: string,
+  roleId: string,
+  options?: RequestInit,
+): Promise<authUsersAccessRolesDestroyResponse> => {
+  return customFetch<authUsersAccessRolesDestroyResponse>(
+    getAuthUsersAccessRolesDestroyUrl(id, roleId),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  );
+};
+
+export const getAuthUsersAccessRolesDestroyMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>,
+    TError,
+    { id: string; roleId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>,
+  TError,
+  { id: string; roleId: string },
+  TContext
+> => {
+  const mutationKey = ['authUsersAccessRolesDestroy'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>,
+    { id: string; roleId: string }
+  > = (props) => {
+    const { id, roleId } = props ?? {};
+
+    return authUsersAccessRolesDestroy(id, roleId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthUsersAccessRolesDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>
+>;
+
+export type AuthUsersAccessRolesDestroyMutationError = unknown;
+
+/**
+ * @summary Revoke one custom role from a normal user or admin
+ */
+export const useAuthUsersAccessRolesDestroy = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>,
+      TError,
+      { id: string; roleId: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authUsersAccessRolesDestroy>>,
+  TError,
+  { id: string; roleId: string },
+  TContext
+> => {
+  const mutationOptions = getAuthUsersAccessRolesDestroyMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
 /**
  * @summary Promote a user to Admin or Super Admin
  */
 export type authUsersRolePartialUpdateResponse200 = {
-  data: User
-  status: 200
-}
-    
-export type authUsersRolePartialUpdateResponseSuccess = (authUsersRolePartialUpdateResponse200) & {
+  data: User;
+  status: 200;
+};
+
+export type authUsersRolePartialUpdateResponseSuccess = authUsersRolePartialUpdateResponse200 & {
   headers: Headers;
 };
-;
+export type authUsersRolePartialUpdateResponse = authUsersRolePartialUpdateResponseSuccess;
 
-export type authUsersRolePartialUpdateResponse = (authUsersRolePartialUpdateResponseSuccess)
+export const getAuthUsersRolePartialUpdateUrl = (id: string) => {
+  return `/api/v1/auth/users/${id}/role/`;
+};
 
-export const getAuthUsersRolePartialUpdateUrl = (id: string,) => {
-
-
-  
-
-  return `/api/v1/auth/users/${id}/role/`
-}
-
-export const authUsersRolePartialUpdate = async (id: string,
-    patchedUserRoleUpdateRequest: PatchedUserRoleUpdateRequest, options?: RequestInit): Promise<authUsersRolePartialUpdateResponse> => {
-  
-  return customFetch<authUsersRolePartialUpdateResponse>(getAuthUsersRolePartialUpdateUrl(id),
-  {      
+export const authUsersRolePartialUpdate = async (
+  id: string,
+  patchedUserRoleUpdateRequest: PatchedUserRoleUpdateRequest,
+  options?: RequestInit,
+): Promise<authUsersRolePartialUpdateResponse> => {
+  return customFetch<authUsersRolePartialUpdateResponse>(getAuthUsersRolePartialUpdateUrl(id), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      patchedUserRoleUpdateRequest,)
-  }
-);}
+    body: JSON.stringify(patchedUserRoleUpdateRequest),
+  });
+};
 
+export const getAuthUsersRolePartialUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
+    TError,
+    { id: string; data: PatchedUserRoleUpdateRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
+  TError,
+  { id: string; data: PatchedUserRoleUpdateRequest },
+  TContext
+> => {
+  const mutationKey = ['authUsersRolePartialUpdate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
+    { id: string; data: PatchedUserRoleUpdateRequest }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return authUsersRolePartialUpdate(id, data, requestOptions);
+  };
 
-export const getAuthUsersRolePartialUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUsersRolePartialUpdate>>, TError,{id: string;data: PatchedUserRoleUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authUsersRolePartialUpdate>>, TError,{id: string;data: PatchedUserRoleUpdateRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['authUsersRolePartialUpdate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type AuthUsersRolePartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authUsersRolePartialUpdate>>
+>;
+export type AuthUsersRolePartialUpdateMutationBody = PatchedUserRoleUpdateRequest;
+export type AuthUsersRolePartialUpdateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authUsersRolePartialUpdate>>, {id: string;data: PatchedUserRoleUpdateRequest}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  authUsersRolePartialUpdate(id,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthUsersRolePartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof authUsersRolePartialUpdate>>>
-    export type AuthUsersRolePartialUpdateMutationBody = PatchedUserRoleUpdateRequest
-    export type AuthUsersRolePartialUpdateMutationError = unknown
-
-    /**
+/**
  * @summary Promote a user to Admin or Super Admin
  */
-export const useAuthUsersRolePartialUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUsersRolePartialUpdate>>, TError,{id: string;data: PatchedUserRoleUpdateRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
-        TError,
-        {id: string;data: PatchedUserRoleUpdateRequest},
-        TContext
-      > => {
+export const useAuthUsersRolePartialUpdate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
+      TError,
+      { id: string; data: PatchedUserRoleUpdateRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authUsersRolePartialUpdate>>,
+  TError,
+  { id: string; data: PatchedUserRoleUpdateRequest },
+  TContext
+> => {
+  const mutationOptions = getAuthUsersRolePartialUpdateMutationOptions(options);
 
-      const mutationOptions = getAuthUsersRolePartialUpdateMutationOptions(options);
+  return useMutation(mutationOptions, queryClient);
+};
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    
 /**
  * Always returns 201 for a valid request, including when the email was already on the list, so the endpoint can't be used to check who has signed up.
  * @summary Join the waitlist
  */
 export type waitlistCreateResponse201 = {
-  data: void
-  status: 201
-}
-    
-export type waitlistCreateResponseSuccess = (waitlistCreateResponse201) & {
+  data: void;
+  status: 201;
+};
+
+export type waitlistCreateResponseSuccess = waitlistCreateResponse201 & {
   headers: Headers;
 };
-;
-
-export type waitlistCreateResponse = (waitlistCreateResponseSuccess)
+export type waitlistCreateResponse = waitlistCreateResponseSuccess;
 
 export const getWaitlistCreateUrl = () => {
+  return `/api/v1/waitlist/`;
+};
 
-
-  
-
-  return `/api/v1/waitlist/`
-}
-
-export const waitlistCreate = async (waitlistJoinRequest: WaitlistJoinRequest, options?: RequestInit): Promise<waitlistCreateResponse> => {
-  
-  return customFetch<waitlistCreateResponse>(getWaitlistCreateUrl(),
-  {      
+export const waitlistCreate = async (
+  waitlistJoinRequest: WaitlistJoinRequest,
+  options?: RequestInit,
+): Promise<waitlistCreateResponse> => {
+  return customFetch<waitlistCreateResponse>(getWaitlistCreateUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      waitlistJoinRequest,)
-  }
-);}
+    body: JSON.stringify(waitlistJoinRequest),
+  });
+};
 
+export const getWaitlistCreateMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof waitlistCreate>>,
+    TError,
+    { data: WaitlistJoinRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof waitlistCreate>>,
+  TError,
+  { data: WaitlistJoinRequest },
+  TContext
+> => {
+  const mutationKey = ['waitlistCreate'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof waitlistCreate>>,
+    { data: WaitlistJoinRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return waitlistCreate(data, requestOptions);
+  };
 
-export const getWaitlistCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof waitlistCreate>>, TError,{data: WaitlistJoinRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof waitlistCreate>>, TError,{data: WaitlistJoinRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['waitlistCreate'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type WaitlistCreateMutationResult = NonNullable<Awaited<ReturnType<typeof waitlistCreate>>>;
+export type WaitlistCreateMutationBody = WaitlistJoinRequest;
+export type WaitlistCreateMutationError = unknown;
 
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof waitlistCreate>>, {data: WaitlistJoinRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  waitlistCreate(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type WaitlistCreateMutationResult = NonNullable<Awaited<ReturnType<typeof waitlistCreate>>>
-    export type WaitlistCreateMutationBody = WaitlistJoinRequest
-    export type WaitlistCreateMutationError = unknown
-
-    /**
+/**
  * @summary Join the waitlist
  */
-export const useWaitlistCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof waitlistCreate>>, TError,{data: WaitlistJoinRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof waitlistCreate>>,
-        TError,
-        {data: WaitlistJoinRequest},
-        TContext
-      > => {
+export const useWaitlistCreate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof waitlistCreate>>,
+      TError,
+      { data: WaitlistJoinRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof waitlistCreate>>,
+  TError,
+  { data: WaitlistJoinRequest },
+  TContext
+> => {
+  const mutationOptions = getWaitlistCreateMutationOptions(options);
 
-      const mutationOptions = getWaitlistCreateMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient);
+};

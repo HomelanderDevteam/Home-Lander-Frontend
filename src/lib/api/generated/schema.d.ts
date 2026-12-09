@@ -290,6 +290,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/permissions/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List permissions and their availability */
+    get: operations['auth_permissions_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/register/': {
     parameters: {
       query?: never;
@@ -308,6 +325,60 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/role-assignments/history/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List recent role assignment changes */
+    get: operations['auth_role_assignments_history_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/roles/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List account roles and assignable permissions */
+    get: operations['auth_roles_list'];
+    put?: never;
+    /** Create a custom account role */
+    post: operations['auth_roles_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/roles/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve a role definition */
+    get: operations['auth_role_detail'];
+    put?: never;
+    post?: never;
+    /** Delete an unassigned custom role */
+    delete: operations['auth_roles_destroy'];
+    options?: never;
+    head?: never;
+    /** Update a custom role */
+    patch: operations['auth_roles_partial_update'];
     trace?: never;
   };
   '/api/v1/auth/super-admin/login/': {
@@ -405,6 +476,41 @@ export interface paths {
     patch: operations['auth_users_partial_update'];
     trace?: never;
   };
+  '/api/v1/auth/users/{id}/access-roles/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List roles assigned to a normal user or admin */
+    get: operations['auth_users_access_roles_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Assign custom roles to a normal user or admin */
+    patch: operations['auth_users_access_roles_partial_update'];
+    trace?: never;
+  };
+  '/api/v1/auth/users/{id}/access-roles/{role_id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke one custom role from a normal user or admin */
+    delete: operations['auth_users_access_roles_destroy'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/users/{id}/role/': {
     parameters: {
       query?: never;
@@ -446,6 +552,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * @description * `ASSIGNED` - Assigned
+     *     * `REVOKED` - Revoked
+     * @enum {string}
+     */
+    ActionEnum: 'ASSIGNED' | 'REVOKED';
     AdminCreateRequest: {
       first_name: string;
       last_name: string;
@@ -453,6 +565,18 @@ export interface components {
       email: string;
       phone_number?: string;
       password: string;
+    };
+    AssignedCustomAccountRole: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly key: string;
+      readonly name: string;
+      readonly description: string;
+      readonly category: components['schemas']['Category462Enum'];
+      readonly permissions: string[];
+      /** @default false */
+      readonly is_system: boolean;
+      readonly is_active: boolean;
     };
     /** @description Documentation only: the shape returned by register and login. */
     AuthResponse: {
@@ -462,6 +586,13 @@ export interface components {
     };
     /** @enum {unknown} */
     BlankEnum: '';
+    /**
+     * @description * `MARKETPLACE` - Marketplace
+     *     * `OPERATIONAL` - Operational
+     *     * `CUSTOM` - Custom
+     * @enum {string}
+     */
+    Category462Enum: 'MARKETPLACE' | 'OPERATIONAL' | 'CUSTOM';
     ChangePasswordRequest: {
       old_password: string;
       new_password: string;
@@ -469,6 +600,39 @@ export interface components {
     };
     CsrfTokenResponse: {
       csrfToken: string;
+    };
+    CustomAccountRole: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly key: string;
+      readonly name: string;
+      readonly description: string;
+      readonly category: components['schemas']['Category462Enum'];
+      readonly permissions: string[];
+      /** @default false */
+      readonly is_system: boolean;
+      readonly is_active: boolean;
+      readonly assigned_user_count: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      readonly created_by_user_id: string | null;
+      readonly updated_by_user_id: string | null;
+    };
+    /**
+     * @description * `CUSTOM` - CUSTOM
+     *     * `MARKETPLACE` - MARKETPLACE
+     *     * `OPERATIONAL` - OPERATIONAL
+     * @enum {string}
+     */
+    CustomAccountRoleCreateCategoryEnum: 'CUSTOM' | 'MARKETPLACE' | 'OPERATIONAL';
+    CustomAccountRoleCreateRequest: {
+      name: string;
+      description?: string;
+      /** @default CUSTOM */
+      category: components['schemas']['CustomAccountRoleCreateCategoryEnum'];
+      permissions: components['schemas']['PermissionsEnum'][];
     };
     DetailResponse: {
       detail: string;
@@ -534,6 +698,15 @@ export interface components {
       is_active?: boolean;
       role?: components['schemas']['RoleEnum'];
     };
+    PatchedCustomAccountRoleAssignmentRequest: {
+      role_ids?: string[];
+    };
+    PatchedCustomAccountRoleUpdateRequest: {
+      name?: string;
+      description?: string;
+      permissions?: components['schemas']['PermissionsEnum'][];
+      is_active?: boolean;
+    };
     PatchedProfileUpdateRequest: {
       first_name?: string;
       last_name?: string;
@@ -546,6 +719,20 @@ export interface components {
     PatchedUserRoleUpdateRequest: {
       role?: components['schemas']['RoleEnum'];
     };
+    PermissionCatalogItem: {
+      code: string;
+      name: string;
+      description: string;
+      group: string;
+      assignable: boolean;
+      is_active: boolean;
+    };
+    /**
+     * @description * `users.manage_status` - users.manage_status
+     *     * `users.view` - users.view
+     * @enum {string}
+     */
+    PermissionsEnum: 'users.manage_status' | 'users.view';
     RefreshRequestRequest: {
       refresh?: string;
     };
@@ -561,6 +748,38 @@ export interface components {
     RegistrationResponse: {
       detail: string;
       user: components['schemas']['User'];
+    };
+    RoleAssignmentHistory: {
+      readonly id: number;
+      readonly user_id: string;
+      readonly role_key: string;
+      readonly role_name: string;
+      readonly action: components['schemas']['ActionEnum'];
+      readonly actor_user_id: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+    };
+    RoleCatalogResponse: {
+      roles: components['schemas']['RoleDefinition'][];
+      available_permissions: components['schemas']['PermissionCatalogItem'][];
+    };
+    RoleDefinition: {
+      /** Format: uuid */
+      id?: string | null;
+      key: string;
+      name: string;
+      description: string;
+      category: string;
+      permissions: string[];
+      is_system: boolean;
+      is_active: boolean;
+      assigned_user_count: number;
+      /** Format: date-time */
+      created_at?: string | null;
+      /** Format: date-time */
+      updated_at?: string | null;
+      created_by_user_id?: string | null;
+      updated_by_user_id?: string | null;
     };
     /**
      * @description * `USER` - User
@@ -606,6 +825,7 @@ export interface components {
       readonly is_active: boolean;
       /** Format: date-time */
       readonly date_joined: string;
+      readonly custom_roles: components['schemas']['AssignedCustomAccountRole'][];
     };
     WaitlistJoinRequest: {
       /** Format: email */
@@ -1039,6 +1259,25 @@ export interface operations {
       };
     };
   };
+  auth_permissions_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PermissionCatalogItem'][];
+        };
+      };
+    };
+  };
   auth_register_create: {
     parameters: {
       query?: never;
@@ -1060,6 +1299,137 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RegistrationResponse'];
+        };
+      };
+    };
+  };
+  auth_role_assignments_history_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleAssignmentHistory'][];
+        };
+      };
+    };
+  };
+  auth_roles_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleCatalogResponse'];
+        };
+      };
+    };
+  };
+  auth_roles_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CustomAccountRoleCreateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['CustomAccountRoleCreateRequest'];
+        'multipart/form-data': components['schemas']['CustomAccountRoleCreateRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CustomAccountRole'];
+        };
+      };
+    };
+  };
+  auth_role_detail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CustomAccountRole'];
+        };
+      };
+    };
+  };
+  auth_roles_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Custom role deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_roles_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedCustomAccountRoleUpdateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedCustomAccountRoleUpdateRequest'];
+        'multipart/form-data': components['schemas']['PatchedCustomAccountRoleUpdateRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CustomAccountRole'];
         };
       };
     };
@@ -1193,6 +1563,76 @@ export interface operations {
         'multipart/form-data': components['schemas']['PatchedUserActivationRequest'];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_users_access_roles_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_users_access_roles_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedCustomAccountRoleAssignmentRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedCustomAccountRoleAssignmentRequest'];
+        'multipart/form-data': components['schemas']['PatchedCustomAccountRoleAssignmentRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  auth_users_access_roles_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        role_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {

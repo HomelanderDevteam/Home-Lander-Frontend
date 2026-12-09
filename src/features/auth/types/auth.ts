@@ -1,8 +1,29 @@
 export type AuthRole =
+  | 'user'
   | 'buyer'
   | 'property-owner'
+  | 'agent'
+  | 'property-developer'
+  | 'verified-property-owner'
+  | 'corporate-client'
   | 'agent-applicant'
   | 'approved-agent'
+  | 'property-manager'
+  | 'verification-officer'
+  | 'customer-support'
+  | 'content-manager'
+  | 'finance-officer'
+  | 'moderator'
+  | 'compliance-officer'
+  | 'sales-manager'
+  | 'marketing-manager'
+  | 'inspection-officer'
+  | 'legal-officer'
+  | 'data-analyst'
+  | 'operations-manager'
+  | 'developer-manager'
+  | 'auditor'
+  | 'technical-admin'
   | 'admin'
   | 'super-admin';
 
@@ -15,6 +36,7 @@ export interface AuthUser {
   displayName?: string;
   accountRole: AccountRole;
   roles: AuthRole[];
+  permissions: string[];
 }
 
 export interface LoginInput {

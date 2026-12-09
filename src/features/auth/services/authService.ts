@@ -13,6 +13,7 @@ import {
 import type { User as BackendUser } from '../../../lib/api/generated/orval/models';
 import { createAuthRoleMapper } from './authRoleMapping';
 import type {
+  AccountRole,
   AuthUser,
   EmailVerificationInput,
   LoginInput,
@@ -43,19 +44,65 @@ export interface AuthApiContract {
 }
 
 const mapRoles = createAuthRoleMapper({
-  USER: ['buyer'],
+  USER: ['user'],
   ADMIN: ['admin'],
   SUPER_ADMIN: ['super-admin'],
 });
 
+const permissionsByAccountRole: Record<AccountRole, string[]> = {
+  USER: [],
+  ADMIN: ['users.view', 'users.manage_status'],
+  SUPER_ADMIN: ['users.view', 'users.manage_status', 'admins.manage', 'roles.manage', 'audit.view'],
+};
+
+const authRolesByCustomRole: Record<string, AuthUser['roles'][number]> = {
+  buyer: 'buyer',
+  'property-owner': 'property-owner',
+  agent: 'agent',
+  'property-developer': 'property-developer',
+  'verified-property-owner': 'verified-property-owner',
+  'corporate-client': 'corporate-client',
+  'property-manager': 'property-manager',
+  'verification-officer': 'verification-officer',
+  'customer-support': 'customer-support',
+  'content-manager': 'content-manager',
+  'finance-officer': 'finance-officer',
+  moderator: 'moderator',
+  'compliance-officer': 'compliance-officer',
+  'sales-manager': 'sales-manager',
+  'marketing-manager': 'marketing-manager',
+  'inspection-officer': 'inspection-officer',
+  'legal-officer': 'legal-officer',
+  'data-analyst': 'data-analyst',
+  'operations-manager': 'operations-manager',
+  'developer-manager': 'developer-manager',
+  auditor: 'auditor',
+  'technical-admin': 'technical-admin',
+};
+
 function mapUser(user: BackendUser): AuthUser {
+  const activeCustomRoles = user.custom_roles.filter((role) => role.is_active);
+  const hasOperationalRole = activeCustomRoles.some((role) => role.category === 'OPERATIONAL');
+  const builtInPermissions =
+    user.role === 'ADMIN' && hasOperationalRole ? [] : permissionsByAccountRole[user.role];
   return {
     id: user.id,
     userId: user.user_id,
     email: user.email,
     displayName: user.full_name || `${user.first_name} ${user.last_name}`.trim(),
     accountRole: user.role,
-    roles: mapRoles([user.role]),
+    roles: [
+      ...new Set([
+        ...mapRoles([user.role]),
+        ...activeCustomRoles.flatMap((role) => {
+          const mappedRole = authRolesByCustomRole[role.key];
+          return mappedRole ? [mappedRole] : [];
+        }),
+      ]),
+    ],
+    permissions: [
+      ...new Set([...builtInPermissions, ...activeCustomRoles.flatMap((role) => role.permissions)]),
+    ],
   };
 }
 
@@ -99,12 +146,12 @@ export const authApiContract: AuthApiContract = {
   },
   register: async (_client, input) => {
     await authRegisterCreate({
-        first_name: input.firstName,
-        last_name: input.lastName,
-        email: input.email,
-        phone_number: input.phoneNumber,
-        password: input.password,
-        password_confirm: input.confirmPassword,
+      first_name: input.firstName,
+      last_name: input.lastName,
+      email: input.email,
+      phone_number: input.phoneNumber,
+      password: input.password,
+      password_confirm: input.confirmPassword,
     });
   },
   requestPasswordReset: async (_client, input) => {

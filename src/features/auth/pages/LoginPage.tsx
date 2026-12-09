@@ -10,7 +10,7 @@ import { AuthLink } from '../components/AuthLink';
 import { AuthPageCard } from '../components/AuthPageCard';
 import { PasswordField } from '../components/PasswordField';
 import { loginSchema } from '../schemas/authSchemas';
-import type { AccountRole, LoginInput } from '../types/auth';
+import type { AuthUser, LoginInput } from '../types/auth';
 
 interface LoginLocationState {
   from?: {
@@ -18,10 +18,16 @@ interface LoginLocationState {
   };
 }
 
-function getDashboardPath(role: AccountRole) {
-  switch (role) {
+function hasUserManagementPermission(user: AuthUser) {
+  return user.permissions.some((permission) =>
+    ['users.view', 'users.manage_status'].includes(permission),
+  );
+}
+
+function getDashboardPath(user: AuthUser) {
+  switch (user.accountRole) {
     case 'ADMIN':
-      return '/admin/dashboard';
+      return hasUserManagementPermission(user) ? '/admin/dashboard' : '/dashboard';
     case 'SUPER_ADMIN':
       return '/super-admin/dashboard';
     default:
@@ -29,17 +35,20 @@ function getDashboardPath(role: AccountRole) {
   }
 }
 
-function canReturnToPath(role: AccountRole, path: string) {
+function canReturnToPath(user: AuthUser, path: string) {
   const isAdminPath = path === '/admin' || path.startsWith('/admin/');
   const isSuperAdminPath = path === '/super-admin' || path.startsWith('/super-admin/');
 
-  if (role === 'ADMIN') {
-    return isAdminPath;
-  }
-  if (role === 'SUPER_ADMIN') {
+  if (user.accountRole === 'SUPER_ADMIN') {
     return isSuperAdminPath;
   }
-  return !isAdminPath && !isSuperAdminPath;
+  if (isSuperAdminPath) {
+    return false;
+  }
+  if (isAdminPath) {
+    return user.accountRole === 'ADMIN' && hasUserManagementPermission(user);
+  }
+  return true;
 }
 
 export function LoginPage() {
@@ -65,9 +74,9 @@ export function LoginPage() {
       const authenticatedUser = await login(values);
       const requestedPath = (location.state as LoginLocationState | null)?.from?.pathname;
       const destination =
-        requestedPath && canReturnToPath(authenticatedUser.accountRole, requestedPath)
+        requestedPath && canReturnToPath(authenticatedUser, requestedPath)
           ? requestedPath
-          : getDashboardPath(authenticatedUser.accountRole);
+          : getDashboardPath(authenticatedUser);
       navigate(destination, { replace: true });
     } catch (error) {
       setSubmitError(

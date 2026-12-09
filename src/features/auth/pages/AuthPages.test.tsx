@@ -52,18 +52,64 @@ describe('authentication pages', () => {
       role: 'super-admin' as const,
       heading: 'Super Admin dashboard',
     },
-  ])('routes shared sign-in to the $heading based on backend role', async ({
-    accountRole,
-    role,
-    heading,
-  }) => {
+  ])(
+    'routes shared sign-in to the $heading based on backend role',
+    async ({ accountRole, role, heading }) => {
+      const user = userEvent.setup();
+      const authenticatedUser: AuthUser = {
+        id: 'test-id',
+        userId: 'HML-ADM-000001',
+        email: 'staff@example.com',
+        accountRole,
+        roles: [role],
+        permissions:
+          accountRole === 'ADMIN'
+            ? ['users.view', 'users.manage_status']
+            : ['users.view', 'users.manage_status', 'admins.manage', 'roles.manage', 'audit.view'],
+      };
+      const service: AuthService = {
+        isConfigured: true,
+        getSession: async () => null,
+        login: async () => authenticatedUser,
+        register: async () => {},
+        requestPasswordReset: async () => {},
+        resetPassword: async () => {},
+        verifyEmail: async () => {},
+        logout: async () => {},
+      };
+
+      render(
+        <MemoryRouter initialEntries={['/login']}>
+          <AuthProvider service={service}>
+            <Routes>
+              <Route path='/login' element={<LoginPage />} />
+              <Route path='/admin/dashboard' element={<h1>Admin dashboard</h1>} />
+              <Route path='/super-admin/dashboard' element={<h1>Super Admin dashboard</h1>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+
+      await user.type(
+        screen.getByLabelText('Email, phone number, or User ID'),
+        'staff@example.com',
+      );
+      await user.type(screen.getByLabelText('Password'), 'secure-password');
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+      expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
+    },
+  );
+
+  it('does not redirect an operational admin role to the user-management dashboard without permission', async () => {
     const user = userEvent.setup();
     const authenticatedUser: AuthUser = {
-      id: 'test-id',
-      userId: 'HML-ADM-000001',
-      email: 'staff@example.com',
-      accountRole,
-      roles: [role],
+      id: 'ops-id',
+      userId: 'HML-ADM-000002',
+      email: 'ops@example.com',
+      accountRole: 'ADMIN',
+      roles: ['admin', 'property-manager'],
+      permissions: [],
     };
     const service: AuthService = {
       isConfigured: true,
@@ -81,21 +127,19 @@ describe('authentication pages', () => {
         <AuthProvider service={service}>
           <Routes>
             <Route path='/login' element={<LoginPage />} />
+            <Route path='/dashboard' element={<h1>Account dashboard</h1>} />
             <Route path='/admin/dashboard' element={<h1>Admin dashboard</h1>} />
-            <Route
-              path='/super-admin/dashboard'
-              element={<h1>Super Admin dashboard</h1>}
-            />
           </Routes>
         </AuthProvider>
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText('Email, phone number, or User ID'), 'staff@example.com');
+    await user.type(screen.getByLabelText('Email, phone number, or User ID'), 'ops@example.com');
     await user.type(screen.getByLabelText('Password'), 'secure-password');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Account dashboard' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Admin dashboard' })).not.toBeInTheDocument();
   });
 
   it('shows registration requirements and password mismatch validation', async () => {

@@ -120,9 +120,10 @@ src/
   workflow. `/dashboard/messages` provides the protected property conversation workspace.
 - `/dashboard/kyc` and `/dashboard/kyc/submit` provide the protected KYC status and submission
   workflow.
-- `/admin/dashboard` is limited to ADMIN and SUPER_ADMIN roles; `/super-admin/dashboard` is limited
-  to SUPER_ADMIN. The latter can review registered users, promote users to ADMIN or SUPER_ADMIN,
-  create/deactivate admins, and view security audit events.
+- `/admin/dashboard` is limited to ADMIN and SUPER_ADMIN roles or accounts with an explicitly
+  assigned `users.view` or `users.manage_status` permission; `/super-admin/dashboard` is limited to
+  SUPER_ADMIN. The latter can review registered users, promote users to ADMIN or SUPER_ADMIN,
+  create/deactivate admins, manage role definitions and assignments, and view security audit events.
 - Unknown paths render the not-found page.
 
 Routes are declared in `src/app/router/router.tsx`. New feature-specific components, pages, hooks,
@@ -139,8 +140,24 @@ CSRF token and send it as `X-CSRFToken`. Configure the frontend origin in the ba
 
 Public signup creates USER accounts only and requires email verification before login. Admin and
 Super Admin accounts are provisioned through the Super Admin dashboard or the controlled backend
-bootstrap command. Backend role values are mapped in `src/features/auth/services/authService.ts`;
-frontend route guards are additional UX protection, while authorization is enforced by Django.
+bootstrap command. The catalog contains the three protected account roles, six marketplace role
+definitions, and 16 operational role definitions. Marketplace roles can be assigned only to USER
+accounts; operational roles only to ADMIN accounts. Role assignments require Super Admin access and
+are never accepted during public registration. Assigning an operational role suppresses an Admin
+account's legacy user-management permissions unless the role is explicitly granted those active
+permissions.
+
+Custom roles start with no permissions. The only currently active, assignable permissions are
+`users.view` and `users.manage_status`; other listed permissions remain disabled until matching
+backend APIs enforce them. ADMIN and SUPER_ADMIN account permissions remain governed by backend
+policy. Role changes are managed through the Super Admin dashboard, and assignment changes have a
+history view. The frontend maps known assigned roles and permissions in
+`src/features/auth/services/authService.ts`; route guards improve UX, while authorization is
+enforced by Django.
+
+The backend currently exposes account and waitlist APIs only. Property, agent, enquiry, transaction,
+finance, and other marketplace workflows shown elsewhere in the UI remain mock or unconnected, so
+their catalog permissions do not grant access to those features.
 Email verification/reset links require backend SMTP settings in production. For local development,
 the backend console email backend prints the links in the backend terminal.
 

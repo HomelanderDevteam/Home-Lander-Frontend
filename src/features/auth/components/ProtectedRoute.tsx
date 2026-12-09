@@ -52,11 +52,15 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
 
 interface RoleBasedRouteProps extends PropsWithChildren {
   roles: readonly AuthRole[];
+  permissions?: readonly string[];
 }
 
-function RoleAccess({ roles, children }: RoleBasedRouteProps) {
+function RoleAccess({ roles, permissions = [], children }: RoleBasedRouteProps) {
   const { user } = useAuth();
-  const hasAccess = user?.roles.some((role) => roles.includes(role)) ?? false;
+  const hasAccess =
+    user?.roles.some((role) => roles.includes(role)) ||
+    user?.permissions.some((permission) => permissions.includes(permission)) ||
+    false;
 
   if (!hasAccess) {
     return (
@@ -71,10 +75,12 @@ function RoleAccess({ roles, children }: RoleBasedRouteProps) {
   return children ?? <Outlet />;
 }
 
-export function RoleBasedRoute({ roles, children }: RoleBasedRouteProps) {
+export function RoleBasedRoute({ roles, permissions, children }: RoleBasedRouteProps) {
   return (
     <ProtectedRoute>
-      <RoleAccess roles={roles}>{children}</RoleAccess>
+      <RoleAccess permissions={permissions} roles={roles}>
+        {children}
+      </RoleAccess>
     </ProtectedRoute>
   );
 }

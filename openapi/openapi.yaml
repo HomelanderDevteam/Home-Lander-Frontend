@@ -14,7 +14,7 @@ paths:
         to login/register, the request must still work instead of failing with a token error.
       summary: Log in with email and password
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -28,7 +28,7 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -41,9 +41,9 @@ paths:
       operationId: auth_admins_list
       summary: List admin accounts
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -57,7 +57,7 @@ paths:
       operationId: auth_admins_create
       summary: Create an admin account
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -71,7 +71,7 @@ paths:
               $ref: '#/components/schemas/AdminCreateRequest'
         required: true
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '201':
           content:
@@ -84,14 +84,14 @@ paths:
       operationId: auth_admins_partial_update
       summary: Update an admin account
       parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -104,7 +104,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedAdminUpdateRequest'
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -116,16 +116,16 @@ paths:
       operationId: auth_admins_destroy
       summary: Deactivate an admin account
       parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '204':
           description: Admin account deactivated
@@ -134,9 +134,9 @@ paths:
       operationId: auth_audit_list
       summary: List security audit events
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -151,9 +151,9 @@ paths:
       operationId: auth_csrf_retrieve
       summary: Get a CSRF token
       tags:
-      - Authentication
+        - Authentication
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -170,7 +170,7 @@ paths:
         authentication_classes is empty on purpose: if the app sends an old or expired token
         to login/register, the request must still work instead of failing with a token error.
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -184,7 +184,7 @@ paths:
               $ref: '#/components/schemas/EmailTokenRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -199,7 +199,7 @@ paths:
         number is optional.
       summary: Sign up or log in with Google
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -213,7 +213,7 @@ paths:
               $ref: '#/components/schemas/GoogleAuthRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -227,9 +227,9 @@ paths:
       description: Returns status NOT_SUBMITTED if the user has never submitted.
       summary: Get my latest KYC submission
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -241,7 +241,7 @@ paths:
       operationId: auth_kyc_create
       summary: Submit KYC documents
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           multipart/form-data:
@@ -249,7 +249,7 @@ paths:
               $ref: '#/components/schemas/KYCSubmitRequest'
         required: true
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '201':
           content:
@@ -267,7 +267,7 @@ paths:
         to login/register, the request must still work instead of failing with a token error.
       summary: Log in with email and password
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -281,7 +281,7 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -296,7 +296,7 @@ paths:
         their access token expired.
       summary: Log out (blacklists the refresh token)
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -309,7 +309,7 @@ paths:
             schema:
               $ref: '#/components/schemas/LogoutRequest'
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -322,9 +322,9 @@ paths:
       operationId: auth_me_retrieve
       summary: Get my profile
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -337,7 +337,7 @@ paths:
       description: Only first name, last name and email can be changed.
       summary: Update my profile
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -350,7 +350,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedProfileUpdateRequest'
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -365,7 +365,7 @@ paths:
         this one.
       summary: Change my password
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -379,7 +379,7 @@ paths:
               $ref: '#/components/schemas/ChangePasswordRequest'
         required: true
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -397,7 +397,7 @@ paths:
         to login/register, the request must still work instead of failing with a token error.
       summary: Reset a password
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -411,7 +411,7 @@ paths:
               $ref: '#/components/schemas/PasswordResetRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -429,7 +429,7 @@ paths:
         to login/register, the request must still work instead of failing with a token error.
       summary: Request a password reset email
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -443,7 +443,7 @@ paths:
               $ref: '#/components/schemas/PasswordResetRequestRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -451,13 +451,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/DetailResponse'
           description: ''
+  /api/v1/auth/permissions/:
+    get:
+      operationId: auth_permissions_list
+      summary: List permissions and their availability
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PermissionCatalogItem'
+          description: ''
   /api/v1/auth/register/:
     post:
       operationId: auth_register_create
       description: Creates a user account and sends an email verification link.
       summary: Create a user account
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -471,7 +488,7 @@ paths:
               $ref: '#/components/schemas/RegisterRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '201':
           content:
@@ -479,6 +496,135 @@ paths:
               schema:
                 $ref: '#/components/schemas/RegistrationResponse'
           description: ''
+  /api/v1/auth/role-assignments/history/:
+    get:
+      operationId: auth_role_assignments_history_list
+      summary: List recent role assignment changes
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleAssignmentHistory'
+          description: ''
+  /api/v1/auth/roles/:
+    get:
+      operationId: auth_roles_list
+      summary: List account roles and assignable permissions
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleCatalogResponse'
+          description: ''
+    post:
+      operationId: auth_roles_create
+      summary: Create a custom account role
+      tags:
+        - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomAccountRoleCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomAccountRoleCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomAccountRoleCreateRequest'
+        required: true
+      security:
+        - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomAccountRole'
+          description: ''
+  /api/v1/auth/roles/{id}/:
+    get:
+      operationId: auth_role_detail
+      summary: Retrieve a role definition
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomAccountRole'
+          description: ''
+    patch:
+      operationId: auth_roles_partial_update
+      summary: Update a custom role
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleUpdateRequest'
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomAccountRole'
+          description: ''
+    delete:
+      operationId: auth_roles_destroy
+      summary: Delete an unassigned custom role
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Custom role deleted
   /api/v1/auth/super-admin/login/:
     post:
       operationId: auth_super_admin_login_create
@@ -489,7 +635,7 @@ paths:
         to login/register, the request must still work instead of failing with a token error.
       summary: Log in with email and password
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -503,7 +649,7 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '200':
           content:
@@ -516,9 +662,9 @@ paths:
       operationId: auth_super_admins_list
       summary: List Super Admin accounts
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -532,7 +678,7 @@ paths:
       operationId: auth_super_admins_create
       summary: Create a Super Admin account
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -546,7 +692,7 @@ paths:
               $ref: '#/components/schemas/AdminCreateRequest'
         required: true
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '201':
           content:
@@ -561,7 +707,7 @@ paths:
         use the refresh token body.
       summary: Refresh the current session
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -585,9 +731,9 @@ paths:
       operationId: auth_users_list
       summary: List user accounts
       tags:
-      - Authentication
+        - Authentication
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -602,14 +748,14 @@ paths:
       operationId: auth_users_partial_update
       summary: Activate or deactivate a user account
       parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -622,7 +768,89 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedUserActivationRequest'
       security:
-      - cookieAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/users/{id}/access-roles/:
+    get:
+      operationId: auth_users_access_roles_retrieve
+      summary: List roles assigned to a normal user or admin
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: auth_users_access_roles_partial_update
+      summary: Assign custom roles to a normal user or admin
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleAssignmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleAssignmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomAccountRoleAssignmentRequest'
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/users/{id}/access-roles/{role_id}/:
+    delete:
+      operationId: auth_users_access_roles_destroy
+      summary: Revoke one custom role from a normal user or admin
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+        - in: path
+          name: role_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -635,14 +863,14 @@ paths:
       operationId: auth_users_role_partial_update
       summary: Promote a user to Admin or Super Admin
       parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
       tags:
-      - Authentication
+        - Authentication
       requestBody:
         content:
           application/json:
@@ -655,7 +883,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedUserRoleUpdateRequest'
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           content:
@@ -671,7 +899,7 @@ paths:
         up.
       summary: Join the waitlist
       tags:
-      - Waitlist
+        - Waitlist
       requestBody:
         content:
           application/json:
@@ -685,12 +913,20 @@ paths:
               $ref: '#/components/schemas/WaitlistJoinRequest'
         required: true
       security:
-      - {}
+        - {}
       responses:
         '201':
           description: On the waitlist
 components:
   schemas:
+    ActionEnum:
+      enum:
+        - ASSIGNED
+        - REVOKED
+      type: string
+      description: |-
+        * `ASSIGNED` - Assigned
+        * `REVOKED` - Revoked
     AdminCreateRequest:
       type: object
       properties:
@@ -715,10 +951,52 @@ components:
           writeOnly: true
           minLength: 1
       required:
-      - email
-      - first_name
-      - last_name
-      - password
+        - email
+        - first_name
+        - last_name
+        - password
+    AssignedCustomAccountRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+            - $ref: '#/components/schemas/Category462Enum'
+          readOnly: true
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_system:
+          type: boolean
+          readOnly: true
+          default: false
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+        - category
+        - description
+        - id
+        - is_active
+        - is_system
+        - key
+        - name
+        - permissions
     AuthResponse:
       type: object
       description: 'Documentation only: the shape returned by register and login.'
@@ -730,10 +1008,20 @@ components:
         refresh:
           type: string
       required:
-      - user
+        - user
     BlankEnum:
       enum:
-      - ''
+        - ''
+    Category462Enum:
+      enum:
+        - MARKETPLACE
+        - OPERATIONAL
+        - CUSTOM
+      type: string
+      description: |-
+        * `MARKETPLACE` - Marketplace
+        * `OPERATIONAL` - Operational
+        * `CUSTOM` - Custom
     ChangePasswordRequest:
       type: object
       properties:
@@ -750,30 +1038,127 @@ components:
           writeOnly: true
           minLength: 1
       required:
-      - new_password
-      - new_password_confirm
-      - old_password
+        - new_password
+        - new_password_confirm
+        - old_password
     CsrfTokenResponse:
       type: object
       properties:
         csrfToken:
           type: string
       required:
-      - csrfToken
+        - csrfToken
+    CustomAccountRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+            - $ref: '#/components/schemas/Category462Enum'
+          readOnly: true
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_system:
+          type: boolean
+          readOnly: true
+          default: false
+        is_active:
+          type: boolean
+          readOnly: true
+        assigned_user_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by_user_id:
+          type: string
+          readOnly: true
+          nullable: true
+        updated_by_user_id:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+        - assigned_user_count
+        - category
+        - created_at
+        - created_by_user_id
+        - description
+        - id
+        - is_active
+        - is_system
+        - key
+        - name
+        - permissions
+        - updated_at
+        - updated_by_user_id
+    CustomAccountRoleCreateCategoryEnum:
+      enum:
+        - CUSTOM
+        - MARKETPLACE
+        - OPERATIONAL
+      type: string
+      description: |-
+        * `CUSTOM` - CUSTOM
+        * `MARKETPLACE` - MARKETPLACE
+        * `OPERATIONAL` - OPERATIONAL
+    CustomAccountRoleCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 255
+        category:
+          allOf:
+            - $ref: '#/components/schemas/CustomAccountRoleCreateCategoryEnum'
+          default: CUSTOM
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+      required:
+        - name
+        - permissions
     DetailResponse:
       type: object
       properties:
         detail:
           type: string
       required:
-      - detail
+        - detail
     DocumentTypesEnum:
       enum:
-      - NATIONAL_ID
-      - PASSPORT
-      - DRIVERS_LICENSE
-      - VOTERS_CARD
-      - SELFIE
+        - NATIONAL_ID
+        - PASSPORT
+        - DRIVERS_LICENSE
+        - VOTERS_CARD
+        - SELFIE
       type: string
       description: |-
         * `NATIONAL_ID` - National ID
@@ -791,8 +1176,8 @@ components:
           type: string
           minLength: 1
       required:
-      - token
-      - uid
+        - token
+        - uid
     GoogleAuthRequest:
       type: object
       properties:
@@ -805,12 +1190,12 @@ components:
           nullable: true
           maxLength: 20
       required:
-      - id_token
+        - id_token
     InterestedAsEnum:
       enum:
-      - BUYER
-      - OWNER
-      - AGENT
+        - BUYER
+        - OWNER
+        - AGENT
       type: string
       description: |-
         * `BUYER` - Buyer
@@ -828,7 +1213,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+            - $ref: '#/components/schemas/StatusEnum'
           readOnly: true
         submitted_at:
           type: string
@@ -846,13 +1231,13 @@ components:
           type: string
           readOnly: true
       required:
-      - documents
-      - id
-      - rejection_reason
-      - reviewed_at
-      - status
-      - submission_reference
-      - submitted_at
+        - documents
+        - id
+        - rejection_reason
+        - reviewed_at
+        - status
+        - submission_reference
+        - submitted_at
     KYCSubmitRequest:
       type: object
       properties:
@@ -868,8 +1253,8 @@ components:
             format: binary
           maxItems: 5
       required:
-      - document_types
-      - documents
+        - document_types
+        - documents
     LoginRequest:
       type: object
       properties:
@@ -881,8 +1266,8 @@ components:
           writeOnly: true
           minLength: 1
       required:
-      - identifier
-      - password
+        - identifier
+        - password
     LogoutRequest:
       type: object
       properties:
@@ -907,10 +1292,10 @@ components:
           writeOnly: true
           minLength: 1
       required:
-      - password
-      - password_confirm
-      - token
-      - uid
+        - password
+        - password_confirm
+        - token
+        - uid
     PasswordResetRequestRequest:
       type: object
       properties:
@@ -919,7 +1304,7 @@ components:
           format: email
           minLength: 1
       required:
-      - email
+        - email
     PatchedAdminUpdateRequest:
       type: object
       properties:
@@ -927,6 +1312,30 @@ components:
           type: boolean
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedCustomAccountRoleAssignmentRequest:
+      type: object
+      properties:
+        role_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    PatchedCustomAccountRoleUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 255
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+        is_active:
+          type: boolean
     PatchedProfileUpdateRequest:
       type: object
       properties:
@@ -953,6 +1362,36 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PermissionCatalogItem:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        group:
+          type: string
+        assignable:
+          type: boolean
+        is_active:
+          type: boolean
+      required:
+        - assignable
+        - code
+        - description
+        - group
+        - is_active
+        - name
+    PermissionsEnum:
+      enum:
+        - users.manage_status
+        - users.view
+      type: string
+      description: |-
+        * `users.manage_status` - users.manage_status
+        * `users.view` - users.view
     RefreshRequestRequest:
       type: object
       properties:
@@ -988,11 +1427,11 @@ components:
           writeOnly: true
           minLength: 1
       required:
-      - email
-      - first_name
-      - last_name
-      - password
-      - password_confirm
+        - email
+        - first_name
+        - last_name
+        - password
+        - password_confirm
     RegistrationResponse:
       type: object
       properties:
@@ -1001,13 +1440,111 @@ components:
         user:
           $ref: '#/components/schemas/User'
       required:
-      - detail
-      - user
+        - detail
+        - user
+    RoleAssignmentHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: string
+          readOnly: true
+        role_key:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        role_name:
+          type: string
+          readOnly: true
+        action:
+          allOf:
+            - $ref: '#/components/schemas/ActionEnum'
+          readOnly: true
+        actor_user_id:
+          type: string
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+        - action
+        - actor_user_id
+        - created_at
+        - id
+        - role_key
+        - role_name
+        - user_id
+    RoleCatalogResponse:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleDefinition'
+        available_permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionCatalogItem'
+      required:
+        - available_permissions
+        - roles
+    RoleDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        is_system:
+          type: boolean
+        is_active:
+          type: boolean
+        assigned_user_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_by_user_id:
+          type: string
+          nullable: true
+        updated_by_user_id:
+          type: string
+          nullable: true
+      required:
+        - assigned_user_count
+        - category
+        - description
+        - is_active
+        - is_system
+        - key
+        - name
+        - permissions
     RoleEnum:
       enum:
-      - USER
-      - ADMIN
-      - SUPER_ADMIN
+        - USER
+        - ADMIN
+        - SUPER_ADMIN
       type: string
       description: |-
         * `USER` - User
@@ -1036,12 +1573,12 @@ components:
           format: date-time
           readOnly: true
       required:
-      - action
-      - actor_user_id
-      - created_at
-      - details
-      - id
-      - target_user_id
+        - action
+        - actor_user_id
+        - created_at
+        - details
+        - id
+        - target_user_id
     SessionResponse:
       type: object
       properties:
@@ -1053,9 +1590,9 @@ components:
           type: string
     StatusEnum:
       enum:
-      - PENDING
-      - APPROVED
-      - REJECTED
+        - PENDING
+        - APPROVED
+        - REJECTED
       type: string
       description: |-
         * `PENDING` - Pending
@@ -1073,7 +1610,7 @@ components:
           readOnly: true
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+            - $ref: '#/components/schemas/RoleEnum'
           readOnly: true
         first_name:
           type: string
@@ -1105,19 +1642,25 @@ components:
           type: string
           format: date-time
           readOnly: true
+        custom_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedCustomAccountRole'
+          readOnly: true
       required:
-      - date_joined
-      - email
-      - email_verified
-      - first_name
-      - full_name
-      - id
-      - is_active
-      - is_staff
-      - last_name
-      - phone_number
-      - role
-      - user_id
+        - custom_roles
+        - date_joined
+        - email
+        - email_verified
+        - first_name
+        - full_name
+        - id
+        - is_active
+        - is_staff
+        - last_name
+        - phone_number
+        - role
+        - user_id
     WaitlistJoinRequest:
       type: object
       properties:
@@ -1134,10 +1677,10 @@ components:
           maxLength: 20
         interested_as:
           oneOf:
-          - $ref: '#/components/schemas/InterestedAsEnum'
-          - $ref: '#/components/schemas/BlankEnum'
+            - $ref: '#/components/schemas/InterestedAsEnum'
+            - $ref: '#/components/schemas/BlankEnum'
       required:
-      - email
+        - email
   securitySchemes:
     cookieAuth:
       type: apiKey

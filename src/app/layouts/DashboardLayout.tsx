@@ -44,7 +44,10 @@ export function DashboardLayout() {
     }
   };
   const isSuperAdmin = user?.roles.includes('super-admin') ?? false;
-  const isAdmin = user?.roles.includes('admin') ?? false;
+  const isAdmin =
+    user?.permissions.some((permission) =>
+      ['users.view', 'users.manage_status'].includes(permission),
+    ) ?? false;
   const links = isSuperAdmin
     ? [
         { to: '/super-admin/dashboard', label: 'Super Admin', icon: LayoutDashboard, end: true },

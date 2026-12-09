@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { RoleEnum } from './roleEnum';
+import type { AssignedCustomAccountRole } from './assignedCustomAccountRole';
 
 export interface User {
   readonly id: string;
@@ -21,4 +22,5 @@ export interface User {
   readonly is_staff: boolean;
   readonly is_active: boolean;
   readonly date_joined: string;
+  readonly custom_roles: readonly AssignedCustomAccountRole[];
 }
