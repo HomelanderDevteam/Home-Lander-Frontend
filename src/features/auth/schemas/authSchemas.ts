@@ -20,10 +20,13 @@ export const loginSchema = z.object({
   identifier: z
     .string()
     .trim()
-    .min(1, 'Enter your email address or phone number.')
+    .min(1, 'Enter your email address, phone number, or User ID.')
     .refine(
-      (value) => emailSchema.safeParse(value).success || phoneSchema.safeParse(value).success,
-      'Enter a valid email address or phone number.',
+      (value) =>
+        emailSchema.safeParse(value).success ||
+        phoneSchema.safeParse(value).success ||
+        /^HML-(USR|ADM|SAD)-\d{6,}$/i.test(value),
+      'Enter a valid email address, phone number, or User ID.',
     ),
   password: z.string().min(1, 'Enter your password.'),
 });
@@ -51,7 +54,8 @@ export const passwordResetRequestSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({
-    resetCode: z.string().trim().min(1, 'Enter the reset code from your email.'),
+    uid: z.string().trim().min(1, 'The password reset link is incomplete.'),
+    token: z.string().trim().min(1, 'The password reset link is incomplete.'),
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Confirm your new password.'),
   })
@@ -61,6 +65,6 @@ export const resetPasswordSchema = z
   });
 
 export const emailVerificationSchema = z.object({
-  email: emailSchema,
-  verificationCode: z.string().trim().min(1, 'Enter the verification code.'),
+  uid: z.string().trim().min(1, 'The verification link is incomplete.'),
+  token: z.string().trim().min(1, 'The verification link is incomplete.'),
 });

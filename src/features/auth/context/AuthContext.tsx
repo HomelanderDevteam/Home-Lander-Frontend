@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { apiClient } from '../../../lib/api/client';
-import { createAuthService, type AuthService } from '../services/authService';
+import { apiConfig } from '../../../config/api';
+import { authApiContract, createAuthService, type AuthService } from '../services/authService';
 import type { AuthStatus, AuthUser, LoginInput } from '../types/auth';
 import { AuthContext } from './authContextStore';
 
@@ -9,7 +10,10 @@ interface AuthProviderProps extends PropsWithChildren {
   service?: AuthService;
 }
 
-const defaultAuthService = createAuthService(apiClient);
+const defaultAuthService = createAuthService(
+  apiClient,
+  apiConfig.baseUrl ? authApiContract : undefined,
+);
 
 export function AuthProvider({ children, service = defaultAuthService }: AuthProviderProps) {
   const [status, setStatus] = useState<AuthStatus>(
@@ -73,6 +77,7 @@ export function AuthProvider({ children, service = defaultAuthService }: AuthPro
       setUser(authenticatedUser);
       setError(null);
       setStatus('authenticated');
+      return authenticatedUser;
     },
     [service],
   );

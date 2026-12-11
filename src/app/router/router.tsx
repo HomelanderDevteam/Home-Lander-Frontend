@@ -1,8 +1,7 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { ProtectedRoute } from '../../features/auth/components/ProtectedRoute';
 import { RoleBasedRoute } from '../../features/auth/components/ProtectedRoute';
 import { AgentDashboardLayout } from '../../features/agents/components/AgentDashboardLayout';
 
@@ -59,11 +58,23 @@ export const router = createBrowserRouter([
         },
       },
       {
-        path: 'register',
+        path: 'signup',
         lazy: async () => {
           const { RegisterPage } = await import('../../features/auth/pages/RegisterPage');
           return { Component: RegisterPage };
         },
+      },
+      {
+        path: 'register',
+        element: <Navigate replace to='/signup' />,
+      },
+      {
+        path: 'admin/login',
+        element: <Navigate replace to='/login' />,
+      },
+      {
+        path: 'super-admin/login',
+        element: <Navigate replace to='/login' />,
       },
       {
         path: 'forgot-password',
@@ -93,9 +104,9 @@ export const router = createBrowserRouter([
   {
     path: 'dashboard',
     element: (
-      <ProtectedRoute>
+      <RoleBasedRoute roles={['buyer', 'property-owner', 'agent-applicant', 'approved-agent']}>
         <DashboardLayout />
-      </ProtectedRoute>
+      </RoleBasedRoute>
     ),
     children: [
       {
@@ -173,6 +184,42 @@ export const router = createBrowserRouter([
           const { DashboardProfilePage } =
             await import('../../features/dashboard/pages/DashboardProfilePage');
           return { Component: DashboardProfilePage };
+        },
+      },
+    ],
+  },
+  {
+    path: 'admin/dashboard',
+    element: (
+      <RoleBasedRoute roles={['admin', 'super-admin']}>
+        <DashboardLayout />
+      </RoleBasedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => {
+          const { AdminDashboardPage } =
+            await import('../../features/auth/pages/AdminDashboardPage');
+          return { Component: AdminDashboardPage };
+        },
+      },
+    ],
+  },
+  {
+    path: 'super-admin/dashboard',
+    element: (
+      <RoleBasedRoute roles={['super-admin']}>
+        <DashboardLayout />
+      </RoleBasedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => {
+          const { SuperAdminDashboardPage } =
+            await import('../../features/auth/pages/SuperAdminDashboardPage');
+          return { Component: SuperAdminDashboardPage };
         },
       },
     ],

@@ -5,15 +5,20 @@
  * Backend API for the HomeLander property platform.
  * OpenAPI spec version: 0.1.0
  */
+import type { RoleEnum } from './roleEnum';
 
 export interface User {
   readonly id: string;
+  readonly user_id: string;
+  readonly role: RoleEnum;
   readonly first_name: string;
   readonly last_name: string;
   readonly full_name: string;
   /** @nullable */
   readonly phone_number: string | null;
   readonly email: string;
+  readonly email_verified: boolean;
   readonly is_staff: boolean;
+  readonly is_active: boolean;
   readonly date_joined: string;
 }
