@@ -37,7 +37,7 @@ export function RegisterPage() {
     setSubmitSuccess(null);
     try {
       await service.register(values);
-      setSubmitSuccess('Your registration was submitted successfully.');
+      setSubmitSuccess('Account created. Check your email for the verification link before signing in.');
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : 'We could not complete registration. Try again.',

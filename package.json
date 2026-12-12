@@ -11,7 +11,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "api:generate": "openapi-typescript ./openapi/openapi.yaml -o ./src/lib/api/generated/schema.d.ts && prettier --write ./src/lib/api/generated/schema.d.ts",
+    "api:generate": "node ./scripts/pull-openapi.mjs && openapi-typescript ./openapi/openapi.yaml -o ./src/lib/api/generated/schema.d.ts && orval --config ./orval.config.ts && prettier --write ./src/lib/api/generated/schema.d.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -44,6 +44,7 @@
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
     "openapi-typescript": "^7.13.0",
+    "orval": "7.13.2",
     "prettier": "^3.6.2",
     "tailwindcss": "^4.1.13",
     "typescript": "~5.9.2",

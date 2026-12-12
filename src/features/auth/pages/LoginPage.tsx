@@ -10,7 +10,7 @@ import { AuthLink } from '../components/AuthLink';
 import { AuthPageCard } from '../components/AuthPageCard';
 import { PasswordField } from '../components/PasswordField';
 import { loginSchema } from '../schemas/authSchemas';
-import type { LoginInput } from '../types/auth';
+import type { AccountRole, LoginInput } from '../types/auth';
 
 interface LoginLocationState {
   from?: {
@@ -18,12 +18,35 @@ interface LoginLocationState {
   };
 }
 
+function getDashboardPath(role: AccountRole) {
+  switch (role) {
+    case 'ADMIN':
+      return '/admin/dashboard';
+    case 'SUPER_ADMIN':
+      return '/super-admin/dashboard';
+    default:
+      return '/dashboard';
+  }
+}
+
+function canReturnToPath(role: AccountRole, path: string) {
+  const isAdminPath = path === '/admin' || path.startsWith('/admin/');
+  const isSuperAdminPath = path === '/super-admin' || path.startsWith('/super-admin/');
+
+  if (role === 'ADMIN') {
+    return isAdminPath;
+  }
+  if (role === 'SUPER_ADMIN') {
+    return isSuperAdminPath;
+  }
+  return !isAdminPath && !isSuperAdminPath;
+}
+
 export function LoginPage() {
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const returnPath = (location.state as LoginLocationState | null)?.from?.pathname ?? '/dashboard';
   const {
     register,
     handleSubmit,
@@ -39,8 +62,13 @@ export function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
-      await login(values);
-      navigate(returnPath, { replace: true });
+      const authenticatedUser = await login(values);
+      const requestedPath = (location.state as LoginLocationState | null)?.from?.pathname;
+      const destination =
+        requestedPath && canReturnToPath(authenticatedUser.accountRole, requestedPath)
+          ? requestedPath
+          : getDashboardPath(authenticatedUser.accountRole);
+      navigate(destination, { replace: true });
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : 'We could not sign you in. Please try again.',
@@ -48,13 +76,17 @@ export function LoginPage() {
     }
   });
 
+  const accountLabel = 'HomeLander account';
+
   return (
     <AuthPageCard
-      description='Sign in to continue to your HomeLander account.'
+      eyebrow={accountLabel}
+      description={`Sign in to continue to your ${accountLabel.toLowerCase()}.`}
       title='Welcome back'
       footer={
         <p className='text-sm text-text-muted'>
-          New to HomeLander? <AuthLink to='/register'>Create an account</AuthLink>
+          New to HomeLander? <AuthLink to='/signup'>Create an account</AuthLink>
+          <span className='mt-3 block'>Admin and Super Admin accounts sign in here too.</span>
         </p>
       }
     >
@@ -63,8 +95,8 @@ export function LoginPage() {
         <Input
           autoComplete='username'
           error={errors.identifier?.message}
-          label='Email address or phone number'
-          placeholder='you@example.com or +234…'
+          label='Email, phone number, or User ID'
+          placeholder='you@example.com or HML account ID'
           {...register('identifier')}
         />
         <div className='grid gap-2'>

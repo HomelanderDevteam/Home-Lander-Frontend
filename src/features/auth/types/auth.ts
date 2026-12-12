@@ -1,8 +1,19 @@
-export type AuthRole = 'buyer' | 'property-owner' | 'agent-applicant' | 'approved-agent' | 'admin';
+export type AuthRole =
+  | 'buyer'
+  | 'property-owner'
+  | 'agent-applicant'
+  | 'approved-agent'
+  | 'admin'
+  | 'super-admin';
+
+export type AccountRole = 'USER' | 'ADMIN' | 'SUPER_ADMIN';
 
 export interface AuthUser {
   id: string;
+  userId: string;
+  email: string;
   displayName?: string;
+  accountRole: AccountRole;
   roles: AuthRole[];
 }
 
@@ -26,14 +37,15 @@ export interface PasswordResetRequestInput {
 }
 
 export interface PasswordResetInput {
-  resetCode: string;
+  uid: string;
+  token: string;
   password: string;
   confirmPassword: string;
 }
 
 export interface EmailVerificationInput {
-  email: string;
-  verificationCode: string;
+  uid: string;
+  token: string;
 }
 
 export type AuthStatus = 'unconfigured' | 'loading' | 'anonymous' | 'authenticated' | 'error';

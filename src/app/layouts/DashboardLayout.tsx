@@ -30,7 +30,7 @@ const dashboardLinks = [
 ];
 
 export function DashboardLayout() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -43,6 +43,16 @@ export function DashboardLayout() {
       setLogoutError(error instanceof Error ? error.message : 'Unable to sign out right now.');
     }
   };
+  const isSuperAdmin = user?.roles.includes('super-admin') ?? false;
+  const isAdmin = user?.roles.includes('admin') ?? false;
+  const links = isSuperAdmin
+    ? [
+        { to: '/super-admin/dashboard', label: 'Super Admin', icon: LayoutDashboard, end: true },
+        { to: '/admin/dashboard', label: 'Admin workspace', icon: UserRoundCheck, end: true },
+      ]
+    : isAdmin
+      ? [{ to: '/admin/dashboard', label: 'Admin workspace', icon: LayoutDashboard, end: true }]
+      : dashboardLinks;
 
   return (
     <div className='min-h-screen bg-background'>
@@ -64,7 +74,7 @@ export function DashboardLayout() {
             </p>
           ) : null}
           <nav className='flex gap-2 overflow-x-auto rounded-card border border-border bg-white p-2 md:flex-col md:p-3'>
-            {dashboardLinks.map(({ to, label, icon: Icon, end }) => (
+            {links.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 className={({ isActive }) =>
                   `inline-flex shrink-0 items-center gap-2.5 rounded-control px-3 py-2.5 text-sm font-medium ${

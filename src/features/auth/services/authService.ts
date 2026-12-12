@@ -1,4 +1,17 @@
 import type { ApiClient } from '../../../lib/api/client';
+import { ApiHttpError } from '../../../lib/api/client';
+import {
+  authEmailVerifyCreate,
+  authLoginCreate,
+  authLogoutCreate,
+  authMeRetrieve,
+  authPasswordResetCreate,
+  authPasswordResetRequestCreate,
+  authRegisterCreate,
+  authTokenRefreshCreate,
+} from '../../../lib/api/generated/orval/endpoints';
+import type { User as BackendUser } from '../../../lib/api/generated/orval/models';
+import { createAuthRoleMapper } from './authRoleMapping';
 import type {
   AuthUser,
   EmailVerificationInput,
@@ -19,10 +32,6 @@ export interface AuthService {
   logout(): Promise<void>;
 }
 
-/**
- * TODO(auth API): implement this adapter after endpoint, payload, response, and session contracts
- * are agreed. Keep credential/session handling inside the backend-specific adapter.
- */
 export interface AuthApiContract {
   getSession(client: ApiClient): Promise<AuthUser | null>;
   login(client: ApiClient, input: LoginInput): Promise<AuthUser>;
@@ -32,6 +41,90 @@ export interface AuthApiContract {
   verifyEmail(client: ApiClient, input: EmailVerificationInput): Promise<void>;
   logout(client: ApiClient): Promise<void>;
 }
+
+const mapRoles = createAuthRoleMapper({
+  USER: ['buyer'],
+  ADMIN: ['admin'],
+  SUPER_ADMIN: ['super-admin'],
+});
+
+function mapUser(user: BackendUser): AuthUser {
+  return {
+    id: user.id,
+    userId: user.user_id,
+    email: user.email,
+    displayName: user.full_name || `${user.first_name} ${user.last_name}`.trim(),
+    accountRole: user.role,
+    roles: mapRoles([user.role]),
+  };
+}
+
+async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    return mapUser((await authMeRetrieve()).data);
+  } catch (error) {
+    if (!(error instanceof ApiHttpError) || error.status !== 401) {
+      throw error;
+    }
+  }
+
+  try {
+    await authTokenRefreshCreate({});
+  } catch (error) {
+    if (error instanceof ApiHttpError && [400, 401].includes(error.status)) {
+      return null;
+    }
+    throw error;
+  }
+
+  try {
+    return mapUser((await authMeRetrieve()).data);
+  } catch (error) {
+    if (error instanceof ApiHttpError && error.status === 401) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export const authApiContract: AuthApiContract = {
+  getSession: getCurrentUser,
+  login: async (_client, input) => {
+    const request = {
+      identifier: input.identifier,
+      password: input.password,
+    };
+    const response = await authLoginCreate(request);
+    return mapUser(response.data.user);
+  },
+  register: async (_client, input) => {
+    await authRegisterCreate({
+        first_name: input.firstName,
+        last_name: input.lastName,
+        email: input.email,
+        phone_number: input.phoneNumber,
+        password: input.password,
+        password_confirm: input.confirmPassword,
+    });
+  },
+  requestPasswordReset: async (_client, input) => {
+    await authPasswordResetRequestCreate({ email: input.email });
+  },
+  resetPassword: async (_client, input) => {
+    await authPasswordResetCreate({
+      uid: input.uid,
+      token: input.token,
+      password: input.password,
+      password_confirm: input.confirmPassword,
+    });
+  },
+  verifyEmail: async (_client, input) => {
+    await authEmailVerifyCreate({ uid: input.uid, token: input.token });
+  },
+  logout: async () => {
+    await authLogoutCreate({});
+  },
+};
 
 export class AuthNotConfiguredError extends Error {
   constructor() {

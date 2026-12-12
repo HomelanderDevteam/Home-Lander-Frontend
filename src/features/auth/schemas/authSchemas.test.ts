@@ -13,6 +13,7 @@ describe('authentication schemas', () => {
     expect(loginSchema.safeParse({ ...common, identifier: 'buyer@example.com' }).success).toBe(
       true,
     );
+    expect(loginSchema.safeParse({ ...common, identifier: 'HML-USR-000001' }).success).toBe(true);
     expect(loginSchema.safeParse({ ...common, identifier: '+234 801 234 5678' }).success).toBe(
       true,
     );
@@ -44,14 +45,16 @@ describe('authentication schemas', () => {
   it('requires matching passwords and a reset code', () => {
     expect(
       resetPasswordSchema.safeParse({
-        resetCode: 'code',
+        uid: 'user-id',
+        token: 'valid-reset-token',
         password: 'new-password',
         confirmPassword: 'new-password',
       }).success,
     ).toBe(true);
     expect(
       resetPasswordSchema.safeParse({
-        resetCode: '',
+        uid: '',
+        token: '',
         password: 'new-password',
         confirmPassword: 'different',
       }).success,
@@ -61,12 +64,12 @@ describe('authentication schemas', () => {
   it('requires a valid email address and verification code', () => {
     expect(
       emailVerificationSchema.safeParse({
-        email: 'buyer@example.com',
-        verificationCode: '123456',
+        uid: 'user-id',
+        token: 'valid-verification-token',
       }).success,
     ).toBe(true);
     expect(
-      emailVerificationSchema.safeParse({ email: 'invalid', verificationCode: '' }).success,
+      emailVerificationSchema.safeParse({ uid: '', token: '' }).success,
     ).toBe(false);
   });
 });
