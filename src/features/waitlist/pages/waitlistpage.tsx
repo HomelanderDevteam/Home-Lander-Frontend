@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
+const API_URL = import.meta.env.VITE_API_URL;
 export function WaitlistPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,7 +29,7 @@ export function WaitlistPage() {
 
   try {
     const res = await fetch(
-      "https://web-production-3dc51.up.railway.app/api/v1/waitlist/",
+          `${API_URL}/waitlist/`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
