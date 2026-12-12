@@ -31,13 +31,7 @@ export const router = createBrowserRouter([
           return { Component: PropertyDetailsPage };
         },
       },
-      {
-        path: 'waitlist',
-        lazy: async () => {
-          const { WaitlistPage } = await import('../../features/waitlist/pages/waitlistpage');
-          return { Component: WaitlistPage };
-        },
-      },
+      
       {
         path: '*',
         lazy: async () => {
@@ -46,6 +40,13 @@ export const router = createBrowserRouter([
         },
       },
     ],
+  },
+    {
+    path: 'waitlist',
+    lazy: async () => {
+      const { WaitlistPage } = await import('../../features/waitlist/pages/waitlistpage');
+      return { Component: WaitlistPage };
+    },
   },
   {
     element: <AuthLayout />,
