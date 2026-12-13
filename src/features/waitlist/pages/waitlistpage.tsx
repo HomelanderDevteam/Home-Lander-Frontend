@@ -54,8 +54,7 @@ export function WaitlistPage() {
 };
 
   return (
-   <div className="flex min-h-screen items-center justify-center bg-white font-['Inter',sans-serif]">
-      {/* Logo */}
+        <div className="flex min-h-dvh items-start justify-center bg-white pt-20 font-['Inter',sans-serif] sm:items-center sm:pt-0">     {/* Logo */}
       <img
         src="/images/logo-1.png"
         alt="Homelander logo"
