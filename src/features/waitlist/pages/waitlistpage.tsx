@@ -29,7 +29,7 @@ export function WaitlistPage() {
 
   try {
     const res = await fetch(
-          `${API_URL}/waitlist/`,
+          `${API_URL}/v1/waitlist/`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
