@@ -12,9 +12,6 @@ export function AuthLayout() {
         <main className='mt-8 w-full max-w-lg sm:mt-12'>
           <Outlet />
         </main>
-        <p className='mt-8 text-center text-xs text-text-muted'>
-          Authentication requests are not connected until the backend API contract is configured.
-        </p>
       </Container>
     </div>
   );
