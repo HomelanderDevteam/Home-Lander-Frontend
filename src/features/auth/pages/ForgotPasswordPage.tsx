@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { useAuth } from '../context/useAuth';
+import { AuthCenterCard } from '../components/AuthCenterCard';
 import { AuthFeedback } from '../components/AuthFeedback';
-import { AuthLink } from '../components/AuthLink';
-import { AuthPageCard } from '../components/AuthPageCard';
+import { IconInput } from '../components/IconInput';
 import { passwordResetRequestSchema } from '../schemas/authSchemas';
 import type { PasswordResetRequestInput } from '../types/auth';
 
@@ -39,30 +40,50 @@ export function ForgotPasswordPage() {
   });
 
   return (
-    <AuthPageCard
-      description='Enter the email address associated with your account to request reset instructions.'
-      title='Forgot your password?'
-      footer={
-        <p className='text-sm text-text-muted'>
-          Remembered it? <AuthLink to='/login'>Back to sign in</AuthLink>
+    <AuthCenterCard>
+      <Link
+        className='inline-flex items-center gap-1.5 text-xs font-semibold text-text-primary hover:underline'
+        to='/login'
+      >
+        <ArrowLeft className='size-3.5' />
+        Back to Log In
+      </Link>
+
+      <div className='mt-4 text-center'>
+        <div className='relative mx-auto size-14'>
+          <Lock className='size-14 text-brand-primary' strokeWidth={1.5} />
+          <span className='absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-[#d4a24c] text-xs font-bold text-white'>
+            ?
+          </span>
+        </div>
+        <h1 className="mt-4 font-['Playfair_Display',serif] text-3xl font-bold text-text-primary">
+          Forgot Password?
+        </h1>
+        <p className='mx-auto mt-2 max-w-xs text-sm leading-6 text-text-muted'>
+          No worries. Enter your email address and we&apos;ll send you a link to reset your
+          password.
         </p>
-      }
-    >
-      <form className='grid gap-4' noValidate onSubmit={onSubmit}>
+      </div>
+
+      <form
+        className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-4'
+        noValidate
+        onSubmit={onSubmit}
+      >
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
         {submitSuccess ? <AuthFeedback kind='success'>{submitSuccess}</AuthFeedback> : null}
-        <Input
+        <IconInput
           autoComplete='email'
           error={errors.email?.message}
+          icon={Mail}
           label='Email address'
-          placeholder='you@example.com'
           type='email'
           {...register('email')}
         />
         <Button className='w-full' disabled={isSubmitting} type='submit'>
-          {isSubmitting ? 'Requesting…' : 'Request reset instructions'}
+          {isSubmitting ? 'Sending...' : 'Send Reset Link'}
         </Button>
       </form>
-    </AuthPageCard>
+    </AuthCenterCard>
   );
 }
