@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { useAuth } from '../context/useAuth';
 import { AuthFeedback } from '../components/AuthFeedback';
 import { AuthLink } from '../components/AuthLink';
-import { AuthPageCard } from '../components/AuthPageCard';
-import { PasswordField } from '../components/PasswordField';
+import { AuthSplitLayout } from '../components/AuthSplitLayout';
+import { IconInput } from '../components/IconInput';
 import { loginSchema } from '../schemas/authSchemas';
 import type { AccountRole, LoginInput } from '../types/auth';
 
@@ -76,47 +76,56 @@ export function LoginPage() {
     }
   });
 
-  const accountLabel = 'HomeLander account';
-
   return (
-    <AuthPageCard
-      eyebrow={accountLabel}
-      description={`Sign in to continue to your ${accountLabel.toLowerCase()}.`}
-      title='Welcome back'
-      footer={
-        <p className='text-sm text-text-muted'>
-          New to HomeLander? <AuthLink to='/signup'>Create an account</AuthLink>
-          <span className='mt-3 block'>Admin and Super Admin accounts sign in here too.</span>
-        </p>
+    <AuthSplitLayout
+      heading={
+        <>
+          Find, Buy and Own Your{' '}
+          <span className='italic text-[#d4a24c]'>Next Home.</span>
+        </>
       }
+      subtitle='Verified properties, trusted owners and a seamless property experience.'
     >
-      <form className='grid gap-4' noValidate onSubmit={onSubmit}>
+      <h1 className="font-['Playfair_Display',serif] text-3xl font-bold text-text-primary">
+        Welcome Back
+      </h1>
+      <p className='mt-1 text-sm text-text-muted'>Log in to your HomeLander account.</p>
+
+      <form className='mt-6 grid gap-3.5' noValidate onSubmit={onSubmit}>
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
-        <Input
+
+        <IconInput
           autoComplete='username'
           error={errors.identifier?.message}
-          label='Email, phone number, or User ID'
-          placeholder='you@example.com or HML account ID'
+          icon={Mail}
+          label='Email, phone number or User ID'
           {...register('identifier')}
         />
         <div className='grid gap-2'>
-          <PasswordField
+          <IconInput
             autoComplete='current-password'
             error={errors.password?.message}
+            icon={Lock}
             label='Password'
+            type='password'
             {...register('password')}
           />
           <Link
-            className='justify-self-end text-sm font-medium text-brand-primary hover:underline'
+            className='justify-self-end text-sm font-semibold text-brand-primary hover:underline'
             to='/forgot-password'
           >
             Forgot password?
           </Link>
         </div>
+
         <Button className='mt-1 w-full' disabled={isSubmitting} type='submit'>
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
+          {isSubmitting ? 'Logging in...' : 'Log In'}
         </Button>
+
+        <p className='text-center text-sm text-text-muted'>
+          Don&apos;t have an account? <AuthLink to='/signup'>Sign Up</AuthLink>
+        </p>
       </form>
-    </AuthPageCard>
+    </AuthSplitLayout>
   );
 }

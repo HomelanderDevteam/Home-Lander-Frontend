@@ -61,7 +61,7 @@ export function RegisterPage() {
       </h1>
       <p className='mt-1 text-sm text-text-muted'>It only takes a few steps.</p>
 
-      <form className='mt-6 grid gap-3.5' noValidate onSubmit={onSubmit}>
+      <form className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-3.5' noValidate onSubmit={onSubmit}>
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
         {submitSuccess ? <AuthFeedback kind='success'>{submitSuccess}</AuthFeedback> : null}
 

@@ -8,17 +8,19 @@ interface AuthSplitLayoutProps extends PropsWithChildren {
 
 export function AuthSplitLayout({ heading, subtitle, children }: AuthSplitLayoutProps) {
   return (
-    <div className='flex min-h-screen items-center justify-center bg-background p-4 sm:p-8'>
-      <div className='flex w-full max-w-[940px] overflow-hidden rounded-3xl bg-white shadow-xl'>
-        <aside className='relative hidden w-[44%] shrink-0 flex-col overflow-hidden bg-[#143d33] text-white md:flex'>
-        <div className='relative z-10 ml-8 mt-8'>
-  <BrandMark />
-</div>
-          <div className='relative z-10 px-8 pr-14 pt-10'>
-            <h2 className="font-['Playfair_Display',serif] text-4xl font-bold leading-tight">
+    <div className='flex min-h-screen items-center justify-center bg-background p-3 sm:p-8'>
+      <div className='flex w-full max-w-[940px] flex-col overflow-hidden rounded-3xl bg-white shadow-xl md:flex-row'>
+        <aside className='relative flex min-h-[260px] shrink-0 flex-col overflow-hidden bg-[#143d33] text-white md:min-h-0 md:w-[44%]'>
+          <div className='relative z-10 ml-6 mt-6 md:ml-8 md:mt-8'>
+            <BrandMark />
+          </div>
+          <div className='relative z-10 px-6 pt-5 md:px-8 md:pr-14 md:pt-10'>
+            <h2 className="font-['Playfair_Display',serif] text-2xl font-bold leading-tight md:text-4xl">
               {heading}
             </h2>
-            <p className='mt-4 max-w-[240px] text-sm leading-6 text-white/80'>{subtitle}</p>
+            <p className='mt-2 max-w-[260px] text-xs leading-5 text-white/80 md:mt-4 md:text-sm md:leading-6'>
+              {subtitle}
+            </p>
           </div>
           <img
             alt=''
@@ -29,8 +31,7 @@ export function AuthSplitLayout({ heading, subtitle, children }: AuthSplitLayout
           <div className='absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-b from-[#143d33] to-transparent' />
         </aside>
 
-        <main className='relative z-10 w-full bg-white px-6 py-8 sm:px-10 md:-ml-10 md:rounded-l-[3rem] md:px-12 md:py-12'>
-          <img alt='HomeLander' className='mb-6 h-9 w-auto md:hidden' src='/images/logo.png' />
+        <main className='relative z-10 -mt-6 min-w-0 flex-1 rounded-t-[2rem] bg-white px-5 py-8 sm:px-10 md:-ml-10 md:mt-0 md:rounded-l-[3rem] md:rounded-tr-none md:px-12 md:py-12'>
           {children}
         </main>
       </div>
