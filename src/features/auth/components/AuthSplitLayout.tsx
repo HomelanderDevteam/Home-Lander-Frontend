@@ -22,12 +22,15 @@ export function AuthSplitLayout({ heading, subtitle, children }: AuthSplitLayout
               {subtitle}
             </p>
           </div>
-          <img
-            alt=''
-            aria-hidden
-            className='absolute inset-x-0 bottom-0 h-[50%] w-full object-cover object-bottom'
-            src='/images/auth-house.jpg'
-          />
+          <div className='absolute inset-x-0 bottom-0'>
+  <img
+    alt=''
+    aria-hidden
+    className='aspect-[16/8] w-full object-cover object-bottom sm:aspect-[16/10]'
+    src='/images/auth-house.jpg'
+  />
+  <div className='absolute inset-0 bg-gradient-to-b from-[#143d33] via-[#143d33]/30 to-transparent' />
+</div>
           <div className='absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-b from-[#143d33] to-transparent' />
         </aside>
 

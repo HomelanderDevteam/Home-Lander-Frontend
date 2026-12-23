@@ -48,12 +48,12 @@ export function RegisterPage() {
   return (
     <AuthSplitLayout
       heading={
-        <>
-          Join
-          <br />
-          HomeLander
-        </>
-      }
+  <>
+    Join
+    <br />
+    <span className='italic text-[#d4a24c]'>HomeLander</span>
+  </>
+}
       subtitle='Create your account and start your property journey today.'
     >
       <h1 className="font-['Playfair_Display',serif] text-3xl font-bold text-text-primary">
