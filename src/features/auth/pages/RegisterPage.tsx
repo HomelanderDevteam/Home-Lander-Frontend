@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, Mail, Phone, User } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { useAuth } from '../context/useAuth';
 import { AuthFeedback } from '../components/AuthFeedback';
 import { AuthLink } from '../components/AuthLink';
-import { AuthPageCard } from '../components/AuthPageCard';
-import { PasswordField } from '../components/PasswordField';
+import { AuthSplitLayout } from '../components/AuthSplitLayout';
+import { IconInput } from '../components/IconInput';
 import { registrationSchema } from '../schemas/authSchemas';
 import type { RegistrationInput } from '../types/auth';
 
@@ -46,72 +46,85 @@ export function RegisterPage() {
   });
 
   return (
-    <AuthPageCard
-      description='Create an account to get started with HomeLander.'
-      title='Create your account'
-      footer={
-        <p className='text-sm text-text-muted'>
-          Already have an account? <AuthLink to='/login'>Sign in</AuthLink>
-        </p>
-      }
+    <AuthSplitLayout
+      heading={
+  <>
+    Join
+    <br />
+    <span className='italic text-[#d4a24c]'>HomeLander</span>
+  </>
+}
+      subtitle='Create your account and start your property journey today.'
     >
-      <form className='grid gap-4' noValidate onSubmit={onSubmit}>
+      <h1 className="font-['Playfair_Display',serif] text-3xl font-bold text-text-primary">
+        Create an Account
+      </h1>
+      <p className='mt-1 text-sm text-text-muted'>It only takes a few steps.</p>
+
+      <form className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-3.5' noValidate onSubmit={onSubmit}>
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
         {submitSuccess ? <AuthFeedback kind='success'>{submitSuccess}</AuthFeedback> : null}
-        <div className='grid gap-4 sm:grid-cols-2'>
-          <Input
+
+        <div className='grid gap-3.5 sm:grid-cols-2'>
+          <IconInput
             autoComplete='given-name'
             error={errors.firstName?.message}
+            icon={User}
             label='First name'
             {...register('firstName')}
           />
-          <Input
+          <IconInput
             autoComplete='family-name'
             error={errors.lastName?.message}
+            icon={User}
             label='Last name'
             {...register('lastName')}
           />
         </div>
-        <Input
+        <IconInput
           autoComplete='email'
           error={errors.email?.message}
+          icon={Mail}
           label='Email address'
-          placeholder='you@example.com'
           type='email'
           {...register('email')}
         />
-        <Input
+        <IconInput
           autoComplete='tel'
           error={errors.phoneNumber?.message}
-          hint='Include your country code if you have one.'
-          label='Phone number'
-          placeholder='+234 801 234 5678'
+          icon={Phone}
+         label='Phone number (optional)'
           type='tel'
           {...register('phoneNumber')}
         />
-        <PasswordField
+        <IconInput
           autoComplete='new-password'
           error={errors.password?.message}
-          hint='Use at least 8 characters.'
+          icon={Lock}
           label='Password'
+          type='password'
           {...register('password')}
         />
-        <PasswordField
+        <IconInput
           autoComplete='new-password'
           error={errors.confirmPassword?.message}
+          icon={Lock}
           label='Confirm password'
+          type='password'
           {...register('confirmPassword')}
         />
+
         <div>
-          <label className='flex items-start gap-2.5 text-sm leading-5 text-text-muted'>
+          <label className='flex items-start gap-2.5 text-xs leading-5 text-text-muted'>
             <input
-              className='mt-1 size-4 shrink-0 accent-brand-primary'
+              className='mt-0.5 size-4 shrink-0 accent-brand-primary'
               type='checkbox'
               {...register('termsAccepted')}
             />
             <span>
               I agree to the{' '}
-              <span className='font-semibold text-text-primary'>Terms and Conditions</span>.
+              <span className='font-semibold text-text-primary'>Terms and Conditions</span> and{' '}
+              <span className='font-semibold text-text-primary'>Privacy Policy</span>.
             </span>
           </label>
           {errors.termsAccepted?.message ? (
@@ -120,10 +133,15 @@ export function RegisterPage() {
             </p>
           ) : null}
         </div>
+
         <Button className='mt-1 w-full' disabled={isSubmitting} type='submit'>
-          {isSubmitting ? 'Creating account…' : 'Create account'}
+          {isSubmitting ? 'Creating account...' : 'Sign Up'}
         </Button>
+
+        <p className='text-center text-sm text-text-muted'>
+          Already have an account? <AuthLink to='/login'>Log in</AuthLink>
+        </p>
       </form>
-    </AuthPageCard>
+    </AuthSplitLayout>
   );
 }

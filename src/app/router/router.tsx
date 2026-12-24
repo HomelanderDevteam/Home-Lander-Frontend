@@ -48,22 +48,25 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <AuthLayout />,
-    children: [
-      {
+    path: 'signup',
+    lazy: async () => {
+      const { RegisterPage } = await import('../../features/auth/pages/RegisterPage');
+      return { Component: RegisterPage };
+    },
+  },
+    {
         path: 'login',
         lazy: async () => {
           const { LoginPage } = await import('../../features/auth/pages/LoginPage');
           return { Component: LoginPage };
         },
       },
-      {
-        path: 'signup',
-        lazy: async () => {
-          const { RegisterPage } = await import('../../features/auth/pages/RegisterPage');
-          return { Component: RegisterPage };
-        },
-      },
+  {
+    element: <AuthLayout />,
+    children: [
+
+    
+
       {
         path: 'register',
         element: <Navigate replace to='/signup' />,
