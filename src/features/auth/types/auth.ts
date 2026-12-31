@@ -49,3 +49,5 @@ export interface EmailVerificationInput {
 }
 
 export type AuthStatus = 'unconfigured' | 'loading' | 'anonymous' | 'authenticated' | 'error';
+
+export type SignupRole = AuthRole;
