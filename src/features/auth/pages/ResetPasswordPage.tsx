@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 import { useAuth } from '../context/useAuth';
+import { AuthCenterCard } from '../components/AuthCenterCard';
 import { AuthFeedback } from '../components/AuthFeedback';
-import { AuthLink } from '../components/AuthLink';
-import { AuthPageCard } from '../components/AuthPageCard';
-import { PasswordField } from '../components/PasswordField';
+import { IconInput } from '../components/IconInput';
 import { resetPasswordSchema } from '../schemas/authSchemas';
 import type { PasswordResetInput } from '../types/auth';
 
@@ -36,7 +36,7 @@ export function ResetPasswordPage() {
     setSubmitSuccess(null);
     try {
       await service.resetPassword(values);
-      setSubmitSuccess('Your password has been updated. You can now sign in.');
+      setSubmitSuccess('Your password has been updated. You can now log in.');
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -47,36 +47,63 @@ export function ResetPasswordPage() {
   });
 
   return (
-    <AuthPageCard
-      description='Choose a new password using the secure link sent to your email.'
-      title='Reset your password'
-      footer={
-        <p className='text-sm text-text-muted'>
-          Need a new code? <AuthLink to='/forgot-password'>Request reset instructions</AuthLink>
+    <AuthCenterCard>
+      <Link
+        className='inline-flex items-center gap-1.5 text-xs font-semibold text-text-primary hover:underline'
+        to='/login'
+      >
+        <ArrowLeft className='size-3.5' />
+        Back to Log In
+      </Link>
+
+      <div className='mt-4 text-center'>
+        <Lock className='mx-auto size-14 text-brand-primary' strokeWidth={1.5} />
+        <h1 className="mt-4 font-['Playfair_Display',serif] text-3xl font-bold text-text-primary">
+          Reset Your Password
+        </h1>
+        <p className='mt-2 text-sm leading-6 text-text-muted'>
+          Create a new password for your account.
         </p>
-      }
-    >
-      <form className='grid gap-4' noValidate onSubmit={onSubmit}>
+      </div>
+
+      <form
+        className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-4'
+        noValidate
+        onSubmit={onSubmit}
+      >
         {submitError ? <AuthFeedback kind='error'>{submitError}</AuthFeedback> : null}
         {submitSuccess ? <AuthFeedback kind='success'>{submitSuccess}</AuthFeedback> : null}
         <input type='hidden' {...register('uid')} />
         <input type='hidden' {...register('token')} />
         {tokenError ? <AuthFeedback kind='error'>{tokenError}</AuthFeedback> : null}
-        <PasswordField
+        <IconInput
+          autoComplete='new-password'
           error={errors.password?.message}
-          hint='Use at least 8 characters.'
+          icon={Lock}
           label='New password'
+          type='password'
           {...register('password')}
         />
-        <PasswordField
+        <IconInput
+          autoComplete='new-password'
           error={errors.confirmPassword?.message}
+          icon={Lock}
           label='Confirm new password'
+          type='password'
           {...register('confirmPassword')}
         />
         <Button className='w-full' disabled={isSubmitting} type='submit'>
-          {isSubmitting ? 'Updating password…' : 'Update password'}
+          {isSubmitting ? 'Updating...' : 'Reset Password'}
         </Button>
+        {submitSuccess ? (
+          <Link
+            className='text-center text-sm font-semibold text-brand-primary hover:underline'
+            to='/login'
+          >
+            Continue to Log In
+          </Link>
+        ) : null}
       </form>
-    </AuthPageCard>
+    </AuthCenterCard>
   );
 }

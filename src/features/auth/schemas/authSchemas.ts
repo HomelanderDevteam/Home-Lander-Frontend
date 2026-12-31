@@ -36,7 +36,7 @@ export const registrationSchema = z
     firstName: z.string().trim().min(1, 'Enter your first name.').max(80),
     lastName: z.string().trim().min(1, 'Enter your last name.').max(80),
     email: emailSchema,
-    phoneNumber: phoneSchema,
+    phoneNumber: z.union([z.literal(''), phoneSchema]),
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Confirm your password.'),
     termsAccepted: z.boolean().refine((accepted) => accepted, {
