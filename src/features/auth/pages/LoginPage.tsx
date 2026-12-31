@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 import { useAuth } from '../context/useAuth';
 import { AuthFeedback } from '../components/AuthFeedback';
+import { GoogleButton } from '../components/GoogleButton';
 import { AuthLink } from '../components/AuthLink';
 import { AuthSplitLayout } from '../components/AuthSplitLayout';
 import { IconInput } from '../components/IconInput';
@@ -58,7 +59,7 @@ export function LoginPage() {
       password: '',
     },
   });
-
+  const googleEnabled = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
@@ -121,7 +122,18 @@ export function LoginPage() {
         <Button className='mt-1 w-full' disabled={isSubmitting} type='submit'>
           {isSubmitting ? 'Logging in...' : 'Log In'}
         </Button>
-
+        {googleEnabled ? (
+          <>
+            <div className='flex items-center gap-3 text-xs text-text-muted'>
+              <span className='h-px flex-1 bg-border' />
+              or
+              <span className='h-px flex-1 bg-border' />
+            </div>
+            <GoogleButton
+              onClick={() => setSubmitError('Google sign-in is not connected yet.')}
+            />
+          </>
+        ) : null}
         <p className='text-center text-sm text-text-muted'>
           Don&apos;t have an account? <AuthLink to='/signup'>Sign Up</AuthLink>
         </p>

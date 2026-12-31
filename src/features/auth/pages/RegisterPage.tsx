@@ -1,3 +1,4 @@
+import { GoogleButton } from '../components/GoogleButton';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Mail, Phone, User } from 'lucide-react';
 import { useState } from 'react';
@@ -31,7 +32,7 @@ export function RegisterPage() {
       termsAccepted: false,
     },
   });
-
+  const googleEnabled = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
     setSubmitSuccess(null);
@@ -137,7 +138,19 @@ export function RegisterPage() {
         <Button className='mt-1 w-full' disabled={isSubmitting} type='submit'>
           {isSubmitting ? 'Creating account...' : 'Sign Up'}
         </Button>
-
+        {googleEnabled ? (
+          <>
+            <div className='flex items-center gap-3 text-xs text-text-muted'>
+              <span className='h-px flex-1 bg-border' />
+              or
+              <span className='h-px flex-1 bg-border' />
+            </div>
+            <GoogleButton
+              label='Sign up with Google'
+              onClick={() => setSubmitError('Google sign-up is not connected yet.')}
+            />
+          </>
+        ) : null}
         <p className='text-center text-sm text-text-muted'>
           Already have an account? <AuthLink to='/login'>Log in</AuthLink>
         </p>
