@@ -31,7 +31,7 @@ export function AuthSplitLayout({ heading, subtitle, children }: AuthSplitLayout
   />
   <div className='absolute inset-0 bg-gradient-to-b from-[#143d33] via-[#143d33]/30 to-transparent' />
 </div>
-          <div className='absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-b from-[#143d33] to-transparent' />
+        
         </aside>
 
         <main className='relative z-10 -mt-6 min-w-0 flex-1 rounded-t-[2rem] bg-white px-5 py-8 sm:px-10 md:-ml-10 md:mt-0 md:rounded-l-[3rem] md:rounded-tr-none md:px-12 md:py-12'>
